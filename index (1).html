@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Sawbona - chat with a stranger</title>
+<meta name="description" content="Anonymous text chat with a stranger or a friend. No sign-up.">
+<style>
+  :root{--bg:#fbf6ec;--card:#fff;--ink:#1d1b16;--mute:#6f695d;--line:#e5dccb;--accent:#a84b12;--me:#f6e2c8}
+  @media (prefers-color-scheme:dark){:root{--bg:#171511;--card:#22201b;--ink:#f2ede3;--mute:#a59e90;--line:#38342c;--accent:#e08a45;--me:#4a3521}}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+  header b{font-size:20px;color:var(--accent)}
+  #live{font-size:14px;color:var(--mute)}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;padding:0 16px}
+  section{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 0;overflow:auto}
+  input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+  button{cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>input[type=text]{flex:1;min-width:0}
+  .mute{color:var(--mute);font-size:14px}
+  #avatar{width:48px;height:48px;border-radius:50%;background:var(--me) center/cover;flex:none}
+  #log{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .msg{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg.me{align-self:flex-end;background:var(--me)}
+  .msg.sys{align-self:center;background:none;border:0;color:var(--mute);font-size:14px;text-align:center}
+  .link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;overflow-wrap:anywhere;text-align:left}
+  #game{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);text-align:center}
+  #board{display:grid;grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin:8px 0}
+  #board button{height:56px;padding:0;font-size:24px;font-weight:700}
+  .choices{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .choices button.picked{border:2px solid var(--accent)}
+  dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:340px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><b>Sawbona</b><span id="live">Connecting...</span></header>
+<main>
+  <section id="home">
+    <p>Say hello to a stranger. Text only, no sign-up.</p>
+    <div class="row">
+      <div id="avatar"></div>
+      <label class="mute">Your picture (only you see it)<br><input id="pic" type="file" accept="image/*"></label>
+    </div>
+    <div class="row"><input id="name" type="text" maxlength="20" placeholder="Name or handle (optional)" aria-label="Name or handle"></div>
+    <label class="row mute"><input id="adult" type="checkbox">I am 18 or older. I will not share personal details.</label>
+    <button id="find" class="primary" disabled>Find a stranger</button>
+    <hr style="width:100%;border:0;border-top:1px solid var(--line)">
+    <b>Chat with a friend</b>
+    <button id="make" disabled>Create a friend code</button>
+    <div class="row">
+      <input id="code" type="text" maxlength="8" placeholder="Enter friend code" aria-label="Friend code" autocapitalize="characters">
+      <button id="join" disabled>Join</button>
+    </div>
+    <p class="mute">Direct connections can reveal your IP address to the person you connect with.</p>
+  </section>
+
+  <section id="chat" hidden>
+    <div class="row">
+      <b id="who" style="flex:1;min-width:0;overflow-wrap:anywhere"></b>
+      <button id="block" disabled>Block</button>
+      <button id="next">Next</button>
+      <button id="leave">Leave</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div id="game" hidden></div>
+    <div class="row">
+      <button id="ttt" disabled>Tic-tac-toe</button>
+      <button id="wyr" disabled>Would you rather</button>
+    </div>
+    <form id="form" class="row">
+      <input id="text" type="text" maxlength="500" placeholder="Type a message" autocomplete="off" aria-label="Message">
+      <button id="send" class="primary" disabled>Send</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="warn">
+  <p><b>Open this link?</b><br>Links from strangers can be scams or harmful.</p>
+  <p id="url" class="mute"></p>
+  <div class="row"><button id="cancel" autofocus>Cancel</button><button id="open" class="primary">Open anyway</button></div>
+</dialog>
+
+<script type="module">
+const LIB = 'https://esm.run/trystero@0.21.4';
+const APP = { appId: 'sawbona-za-v1-7kq3' };
+const QUESTIONS = [
+  ['Braai every weekend', 'Kota every weekend'],
+  ['Be able to fly', 'Be able to read minds'],
+  ['Live by the sea', 'Live in the mountains'],
+  ['No music for a year', 'No series for a year'],
+  ['Be rich and unknown', 'Be famous and broke'],
+  ['Visit the past', 'Visit the future'],
+  ['Speak every African language', 'Play every instrument'],
+  ['Summer all year', 'Winter all year'],
+  ['Start your own business', 'Have a dream job'],
+  ['Always be early', 'Always have data']
+];
+const $ = id => document.getElementById(id);
+
+// Saved on this device only
+const store = {
+  get(k){ try { return localStorage.getItem('sawbona.' + k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem('sawbona.' + k, v); } catch {} }
+};
+const uid = store.get('uid') || Math.random().toString(36).slice(2, 12);
+store.set('uid', uid);
+let blocked = [];
+try { blocked = JSON.parse(store.get('blocked')) || []; } catch {}
+
+let joinRoom, selfId, lobby, send = {};
+let myNumber = 0, highest = 0;
+let waiting = false, pending = null;
+let chat = null; // the current conversation
+const others = new Map(); // peerId -> {uid, waiting, num}
+
+const myName = () => $('name').value.trim() || 'Stranger ' + (myNumber || 1);
+const clean = (s, n) => String(s ?? '').slice(0, n);
+
+/* ---------- Lobby and matching ---------- */
+function presence(to){
+  if (send.state) send.state({ uid, waiting, num: myNumber }, to);
+}
+function showLive(){
+  const n = others.size + 1;
+  $('live').textContent = n + (n === 1 ? ' person live' : ' people live');
+}
+function tryMatch(){
+  if (!waiting || pending) return;
+  // Only the lower id invites, so two people never invite each other
+  const list = [...others].filter(([id, p]) => p.waiting && selfId < id && !blocked.includes(p.uid));
+  if (!list.length) return;
+  const [id] = list[Math.floor(Math.random() * list.length)];
+  const room = 'm-' + crypto.randomUUID();
+  pending = { id, room, timer: setTimeout(() => pending = null, 5000) };
+  send.invite({ room }, id);
+}
+function clearPending(){
+  if (pending) clearTimeout(pending.timer);
+  pending = null;
+}
+
+async function start(){
+  try {
+    ({ joinRoom, selfId } = await import(LIB));
+    lobby = joinRoom(APP, 'lobby');
+  } catch (e) {
+    $('live').textContent = 'Could not connect. Check your internet and reload.';
+    return;
+  }
+  const [sState, gState] = lobby.makeAction('state');
+  const [sInvite, gInvite] = lobby.makeAction('invite');
+  const [sReply, gReply] = lobby.makeAction('reply');
+  send = { state: sState, invite: sInvite, reply: sReply };
+
+  lobby.onPeerJoin(id => { others.set(id, {}); showLive(); presence(id); });
+  lobby.onPeerLeave(id => {
+    others.delete(id); showLive();
+    if (pending?.id === id) clearPending();
+  });
+  gState((d, id) => {
+    const num = Number(d?.num) || 0;
+    others.set(id, { uid: clean(d?.uid, 20), waiting: d?.waiting === true, num });
+    highest = Math.max(highest, num);
+    showLive(); tryMatch();
+  });
+  gInvite((d, id) => {
+    const p = others.get(id);
+    const ok = waiting && !pending && !!p && !blocked.includes(p.uid);
+    const room = clean(d?.room, 50);
+    send.reply({ room, ok }, id);
+    if (ok) openChat(room, 'match');
+  });
+  gReply((d, id) => {
+    if (!pending || pending.id !== id || d?.room !== pending.room) return;
+    const room = pending.room;
+    clearPending();
+    if (d.ok && waiting) openChat(room, 'match');
+  });
+
+  showLive();
+  // Wait briefly to hear other numbers before picking one
+  setTimeout(() => {
+    myNumber = highest + 1;
+    $('name').placeholder = 'Name or handle (or be Stranger ' + myNumber + ')';
+    presence();
+    ready();
+  }, 3000);
+  setInterval(tryMatch, 2000);
+}
+
+/* ---------- Screens ---------- */
+function ready(){
+  const ok = myNumber && $('adult').checked;
+  ['find', 'make', 'join'].forEach(id => $(id).disabled = !ok);
+}
+function add(text, type){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (type || '');
+  if (type === 'sys') el.textContent = text;
+  else {
+    // textContent only: messages are never treated as HTML
+    text.split(/((?:https?:\/\/|www\.)\S+)/i).forEach((part, i) => {
+      if (i % 2 === 0) { el.append(part); return; }
+      const b = document.createElement('button');
+      b.className = 'link'; b.textContent = part;
+      b.onclick = () => askLink(part);
+      el.append(b);
+    });
+  }
+  $('log').append(el);
+  while ($('log').children.length > 200) $('log').firstChild.remove();
+  $('log').scrollTop = $('log').scrollHeight;
+}
+let link = '';
+function askLink(u){
+  link = /^https?:/i.test(u) ? u : 'https://' + u;
+  $('url').textContent = link;
+  $('warn').showModal();
+}
+function connected(on){
+  ['send', 'ttt', 'wyr', 'block'].forEach(id => $(id).disabled = !on);
+}
+
+/* ---------- Conversation ---------- */
+async function closeChat(){
+  const old = chat;
+  chat = null;
+  connected(false);
+  $('game').hidden = true;
+  if ($('warn').open) $('warn').close();
+  if (old?.room) {
+    clearTimeout(old.timer);
+    try { old.send.bye(1); } catch {}
+    await old.room.leave();
+  }
+}
+async function search(){
+  await closeChat();
+  $('home').hidden = true; $('chat').hidden = false;
+  $('log').textContent = ''; $('who').textContent = 'Searching...';
+  $('next').hidden = false;
+  add('Looking for someone. Keep this page open.', 'sys');
+  waiting = true; presence(); tryMatch();
+}
+async function goHome(){
+  waiting = false; clearPending(); presence();
+  await closeChat();
+  $('chat').hidden = true; $('home').hidden = false;
+}
+
+async function openChat(roomId, kind){
+  waiting = false; clearPending(); presence();
+  await closeChat();
+  $('home').hidden = true; $('chat').hidden = false;
+  $('log').textContent = '';
+  $('next').hidden = kind === 'friend';
+  $('who').textContent = 'Connecting...';
+
+  const room = joinRoom(APP, roomId);
+  const c = chat = { room, kind, peer: null, uid: '', name: '', send: {}, times: [] };
+  const [sHello, gHello] = room.makeAction('hello');
+  const [sText, gText] = room.makeAction('text');
+  const [sGame, gGame] = room.makeAction('game');
+  const [sBye, gBye] = room.makeAction('bye');
+  c.send = { hello: sHello, text: sText, game: sGame, bye: sBye };
+  const current = id => chat === c && id === c.peer;
+
+  function ended(message){
+    clearTimeout(c.timer);
+    c.peer = null; connected(false); $('game').hidden = true;
+    add(message, 'sys');
+  }
+  room.onPeerJoin(id => sHello({ uid, name: myName() }, id));
+  gHello((d, id) => {
+    if (chat !== c || c.peer) return; // only one partner
+    const theirs = clean(d?.uid, 20);
+    if (blocked.includes(theirs)) { add('You blocked this person.', 'sys'); return; }
+    clearTimeout(c.timer);
+    c.peer = id; c.uid = theirs;
+    c.name = clean(d?.name, 20) || 'Stranger';
+    $('who').textContent = c.name;
+    connected(true);
+    add('Sawbona! You are chatting with ' + c.name + '.', 'sys');
+  });
+  gText((d, id) => {
+    if (!current(id) || typeof d !== 'string') return;
+    const now = Date.now();
+    c.times = c.times.filter(t => now - t < 5000);
+    if (c.times.length >= 10) return; // flood protection
+    c.times.push(now);
+    add(d.slice(0, 500));
+  });
+  gGame((d, id) => { if (current(id)) onGame(d); });
+  gBye((d, id) => { if (current(id)) ended(c.name + ' left the chat.'); });
+  room.onPeerLeave(id => { if (current(id)) ended(c.name + ' disconnected.'); });
+
+  if (kind === 'friend') {
+    const code = roomId.slice(2);
+    add('Your friend code is ' + code + '. Send it to one friend and wait here.', 'sys');
+  } else {
+    c.timer = setTimeout(() => { if (chat === c && !c.peer) search(); }, 15000);
+  }
+}
+
+/* ---------- Games ---------- */
+let game = null;
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function onGame(d){
+  if (d?.t === 'ttt') { newTtt(false); add(chat.name + ' started tic-tac-toe.', 'sys'); }
+  if (d?.t === 'move' && game?.type === 'ttt') move(d.i, game.them);
+  if (d?.t === 'wyr' && QUESTIONS[d.q]) { newWyr(d.q); add(chat.name + ' asked a "Would you rather".', 'sys'); }
+  if (d?.t === 'pick' && game?.type === 'wyr' && d.q === game.q && (d.c === 0 || d.c === 1)) {
+    game.theirs = d.c; drawWyr();
+  }
+}
+function newTtt(iStarted){
+  game = { type: 'ttt', cells: Array(9).fill(''), me: iStarted ? 'X' : 'O', them: iStarted ? 'O' : 'X', turn: 'X' };
+  drawTtt();
+}
+function winner(){
+  const c = game.cells;
+  const l = LINES.find(([a,b,d]) => c[a] && c[a] === c[b] && c[a] === c[d]);
+  return l ? c[l[0]] : c.every(Boolean) ? 'draw' : '';
+}
+function move(i, mark){
+  if (!Number.isInteger(i) || game.cells[i] !== '' || game.turn !== mark || winner()) return false;
+  game.cells[i] = mark;
+  game.turn = mark === 'X' ? 'O' : 'X';
+  drawTtt();
+  return true;
+}
+function panel(title){
+  const g = $('game');
+  g.hidden = false; g.textContent = '';
+  const h = document.createElement('div'); h.textContent = title;
+  const x = document.createElement('button'); x.textContent = 'Close game'; x.onclick = () => g.hidden = true;
+  g.append(h);
+  return { g, x };
+}
+function drawTtt(){
+  const w = winner();
+  const title = w === 'draw' ? 'Draw!' : w ? (w === game.me ? 'You win!' : 'You lose.')
+    : game.turn === game.me ? 'Your turn (' + game.me + ')' : 'Their turn';
+  const { g, x } = panel(title);
+  const board = document.createElement('div'); board.id = 'board';
+  game.cells.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.textContent = v; b.setAttribute('aria-label', 'Square ' + (i + 1) + ' ' + v);
+    b.onclick = () => { if (chat?.peer && move(i, game.me)) chat.send.game({ t: 'move', i }, chat.peer); };
+    board.append(b);
+  });
+  g.append(board, x);
+}
+function newWyr(q){
+  game = { type: 'wyr', q, mine: null, theirs: null };
+  drawWyr();
+}
+function drawWyr(){
+  const both = game.mine !== null && game.theirs !== null;
+  const { g, x } = panel(both ? (game.mine === game.theirs ? 'You agree!' : 'You chose differently.')
+    : game.mine !== null ? 'Waiting for their answer...' : 'Would you rather...');
+  const list = document.createElement('div'); list.className = 'choices';
+  QUESTIONS[game.q].forEach((text, i) => {
+    const b = document.createElement('button');
+    b.textContent = text + (both && game.theirs === i ? ' (their pick)' : '');
+    if (game.mine === i) b.className = 'picked';
+    b.onclick = () => {
+      if (game.mine !== null || !chat?.peer) return;
+      game.mine = i;
+      chat.send.game({ t: 'pick', q: game.q, c: i }, chat.peer);
+      drawWyr();
+    };
+    list.append(b);
+  });
+  g.append(list, x);
+}
+
+/* ---------- Buttons ---------- */
+$('adult').onchange = ready;
+$('find').onclick = search;
+$('next').onclick = search;
+$('leave').onclick = goHome;
+$('block').onclick = async () => {
+  if (!chat?.uid || !confirm('Block this person on this device?')) return;
+  blocked.push(chat.uid);
+  store.set('blocked', JSON.stringify(blocked));
+  if (chat.kind === 'match') search(); else goHome();
+};
+$('make').onclick = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = [...crypto.getRandomValues(new Uint8Array(8))].map(n => abc[n % 32]).join('');
+  openChat('f-' + code, 'friend');
+};
+$('join').onclick = () => {
+  const code = $('code').value.trim().toUpperCase();
+  if (code.length === 8) openChat('f-' + code, 'friend');
+  else alert('A friend code has 8 characters.');
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const t = $('text').value.trim();
+  if (!t || !chat?.peer) return;
+  chat.send.text(t, chat.peer);
+  add(t, 'me');
+  $('text').value = '';
+};
+$('ttt').onclick = () => { if (chat?.peer) { newTtt(true); chat.send.game({ t: 'ttt' }, chat.peer); } };
+$('wyr').onclick = () => {
+  if (!chat?.peer) return;
+  const q = Math.floor(Math.random() * QUESTIONS.length);
+  newWyr(q); chat.send.game({ t: 'wyr', q }, chat.peer);
+};
+$('cancel').onclick = () => $('warn').close();
+$('open').onclick = () => { $('warn').close(); window.open(link, '_blank', 'noopener,noreferrer'); };
+
+/* ---------- Name and picture ---------- */
+$('name').value = store.get('name') || '';
+$('name').onchange = () => store.set('name', $('name').value.trim());
+const showPic = d => { if (d?.startsWith('data:image/')) $('avatar').style.backgroundImage = 'url("' + d + '")'; };
+showPic(store.get('pic'));
+$('pic').onchange = async () => {
+  const file = $('pic').files[0];
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const s = Math.min(img.width, img.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    canvas.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96);
+    const data = canvas.toDataURL('image/jpeg', 0.8);
+    store.set('pic', data); showPic(data);
+  } catch { alert('That picture could not be read.'); }
+};
+
+start();
+</script>
+</body>
+</html>
