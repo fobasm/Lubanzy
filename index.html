@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (location.protocol === 'http:' && !window.isSecureContext) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05597f">
 <title>Lubanzy - chat and play</title>
@@ -241,6 +242,7 @@
     .wide canvas.pooltable:not(#bg){max-width:min(100%,calc((100dvh - 108px) * 1.84))}
     .wide .vs{margin:0 auto;max-width:520px}.wide>b{font-size:12px!important}.wide p{margin:1px 0}
   }
+  .status button{margin-left:8px;padding:5px 10px;font-size:13px}
   dialog{border:3px solid var(--c,var(--accent));border-radius:24px;background:var(--panel);color:var(--ink);width:min(90vw,340px);text-align:center;padding:20px;overflow-wrap:anywhere;box-shadow:0 0 30px color-mix(in srgb,var(--c,#5ee7df) 60%,transparent)}
   dialog::backdrop{background:rgba(0,10,20,.65)}
   dialog[open]{animation:popin .3s ease-out}
@@ -1766,6 +1768,9 @@ const best = (k, v, lower) => {
   return old;
 };
 const paused = () => $('pop').open || $('arcade').hidden || document.hidden;
+let stage = null; // the box of the game being built
+// a game that is put aside stays paused, even while another one is open
+const pauser = () => { const root = stage; return () => paused() || !!root && !root.isConnected; };
 function swipe(node, fn){
   let x = 0, y = 0, down = false;
   node.style.touchAction = 'none';
@@ -1785,7 +1790,8 @@ function arrows(into, fn){
     b.onclick = () => fn([0,3,2,1][i]); pad.append(b);
   });
   into.append(pad);
-  const key = e => { if (e.key in KEYS && !$('arcade').hidden) { e.preventDefault(); fn(KEYS[e.key]); } };
+  const idle = pauser();
+  const key = e => { if (e.key in KEYS && !idle()) { e.preventDefault(); fn(KEYS[e.key]); } };
   addEventListener('keydown', key);
   return () => removeEventListener('keydown', key);
 }
@@ -1798,7 +1804,8 @@ function canvasIn(into, w, h){
 const at = (cv, e, w) => { const r = cv.getBoundingClientRect(), k = w / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
 function loop(fn){
   let id, last = 0;
-  const step = now => { id = requestAnimationFrame(step); const dt = Math.min(50, now - (last || now)); last = now; fn(paused() ? 0 : dt, now); };
+  const idle = pauser();
+  const step = now => { id = requestAnimationFrame(step); const dt = Math.min(50, now - (last || now)); last = now; fn(idle() ? 0 : dt, now); };
   id = requestAnimationFrame(step);
   return () => cancelAnimationFrame(id);
 }
@@ -2082,7 +2089,8 @@ function towerGame(into, done){
     spawn();
   }
   cv.addEventListener('pointerdown', drop);
-  const key = e => { if (e.code === 'Space' && !$('arcade').hidden) { e.preventDefault(); drop(); } };
+  const idle = pauser();
+  const key = e => { if (e.code === 'Space' && !idle()) { e.preventDefault(); drop(); } };
   addEventListener('keydown', key);
   spawn();
   const stop = loop(dt => {
@@ -2167,10 +2175,11 @@ function bubbleGame(into, done){
   const start = el('button', 'Start', 'glowable'); into.append(info, pond, start);
   let score = 0, left = 30, tick, spawn;
   const stop = () => { clearInterval(tick); clearInterval(spawn); };
+  const idle = pauser();
   start.onclick = () => {
     start.hidden = true; score = 0; left = 30; pond.textContent = '';
     spawn = setInterval(() => {
-      if (paused()) return;
+      if (idle()) return;
       const b = el('button', '', 'bub'), size = 34 + Math.random() * 28;
       b.setAttribute('aria-label', 'Bubble');
       b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + Math.random() * 80 + '%;--h:' + (Math.random() * 360 | 0) + ';animation-duration:' + [4.2, 3.2, 2.1][LV] + 's';
@@ -2179,7 +2188,7 @@ function bubbleGame(into, done){
       pond.append(b);
     }, [520, 400, 300][LV]);
     tick = setInterval(() => {
-      if (paused()) return;
+      if (idle()) return;
       info.textContent = 'Popped ' + score + ' · ' + --left + 's';
       if (left <= 0) {
         stop(); pond.textContent = ''; start.hidden = false; start.textContent = 'Play again';
@@ -2535,7 +2544,8 @@ function crosswordGame(into, done){
   }
   ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫'].forEach(r => { const d = el('div'); [...r].forEach(ch => d.append(btn(ch, () => type(ch)))); keys.append(d); });
   if (hints) into.append(acts(btn('💡 Reveal a letter', () => { if (!hints) return; hints--; type(grid[cells(words[cur])[pos]]); }, 'pass')));
-  const key = e => { if ($('arcade').hidden) return; const k = e.key === 'Backspace' ? '⌫' : e.key.toUpperCase(); if (/^[A-Z⌫]$/.test(k)) type(k); };
+  const idle = pauser();
+  const key = e => { if (idle()) return; const k = e.key === 'Backspace' ? '⌫' : e.key.toUpperCase(); if (/^[A-Z⌫]$/.test(k)) type(k); };
   addEventListener('keydown', key);
   paint();
   return () => removeEventListener('keydown', key);
@@ -2688,7 +2698,8 @@ function soccerGame(into, done, two){
 }
 
 // Free public message relays. Chat messages are encrypted before they are sent.
-const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+// Three separate services: any one of them is enough, so the others are backups.
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const ROOT = 'lubanzy-za-v4-7kq3/';
 const $ = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -2752,17 +2763,41 @@ function packet(type, body){
   return new Uint8Array([type, ...len, ...body]);
 }
 function connect(url){
-  const link = { ready: false, ws: null };
+  const link = { ready: false, ws: null, heard: 0 };
   links.push(link);
-  let buf = [], delay = 2000, ping;
+  let buf = [], delay = 2000, ping, retry, since = 0;
+  const hail = () => link.ws.readyState === 1 && link.ws.send(new Uint8Array([0xc0, 0]));
+  const dropped = () => {
+    link.ready = false; clearInterval(ping); clearTimeout(retry);
+    showLive();
+    retry = setTimeout(open, delay); delay = Math.min(delay * 2, 30000);
+  };
+  const restart = () => {
+    const old = link.ws;
+    old.onopen = old.onmessage = old.onclose = null;
+    try { old.close(); } catch {}
+    delay = 500; dropped();
+  };
+  // a phone that changes network can keep a connection that looks open but is dead
+  link.watch = () => {
+    if (link.ready ? Date.now() - link.heard > 80000 : link.ws.readyState === 0 && Date.now() - since > 20000) restart();
+  };
+  link.check = () => {
+    if (!link.ready) { if (link.ws.readyState > 1) { clearTimeout(retry); open(); } return; }
+    const asked = Date.now();
+    hail();
+    setTimeout(() => { if (link.ready && link.heard < asked) restart(); }, 6000);
+  };
   const open = () => {
-    const ws = link.ws = new WebSocket(url, 'mqtt');
+    let ws;
+    since = Date.now(); buf = [];
+    try { ws = link.ws = new WebSocket(url, 'mqtt'); } catch { retry = setTimeout(open, 30000); return; }
     ws.binaryType = 'arraybuffer';
-    buf = [];
     ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('lb' + rand(8))]));
     ws.onmessage = e => {
+      link.heard = Date.now();
       for (const x of new Uint8Array(e.data)) buf.push(x);
-      if (buf.length > 200000) return ws.close();
+      if (buf.length > 200000) return restart();
       for (;;) {
         let len = 0, mult = 1, i = 1, d;
         do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mult; mult *= 128; } while (d & 128 && i < 5);
@@ -2773,7 +2808,7 @@ function connect(url){
           link.ready = true; delay = 2000;
           subs.forEach(t => subscribe(link, t));
           clearInterval(ping);
-          ping = setInterval(() => ws.readyState === 1 && ws.send(new Uint8Array([0xc0, 0])), 30000);
+          ping = setInterval(hail, 25000);
           onReady();
         }
         if (type === 3 && len < 60000) {
@@ -2782,12 +2817,9 @@ function connect(url){
         }
       }
     };
-    ws.onclose = () => {
-      link.ready = false; clearInterval(ping);
-      showLive();
-      setTimeout(open, delay); delay = Math.min(delay * 2, 30000);
-    };
+    ws.onclose = dropped;
   };
+  link.restart = restart;
   open();
 }
 function subscribe(link, topic){ if (link.ready) link.ws.send(packet(0x82, [0, 1, ...str(ROOT + topic), 0])); }
@@ -2942,7 +2974,8 @@ function restore(c){
 
 /* ---------- Lobby ---------- */
 const people = new Map();
-let waiting = false, pending = null, started = false;
+let waiting = false, pending = null, started = false, since = 0, healed = 0;
+const missed = new Set(); // people who did not answer an invite
 const announce = extra => publish('lobby', { id: me, uid, num, waiting, ...extra });
 function showLive(){
   if (!links.some(l => l.ready)) { $('live').textContent = 'Connecting...'; return; }
@@ -2979,21 +3012,59 @@ async function sharedKey(priv, pub){
   const theirs = await crypto.subtle.importKey('raw', unb64(pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   return crypto.subtle.deriveKey({ name: 'ECDH', public: theirs }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
+// Normally the lower id invites. After a few seconds either side may, in case that side is stuck.
 async function tryMatch(){
   if (!waiting || pending) return;
-  const list = [...people].filter(([id, p]) => p.waiting && me < id && !blocked.includes(p.uid));
+  const late = Date.now() - since > 7000 + Math.random() * 3000;
+  let list = [...people].filter(([id, p]) => p.waiting && (me < id || late) && !blocked.includes(p.uid));
+  const fresh = list.filter(([id]) => !missed.has(id));
+  if (fresh.length) list = fresh; else missed.clear();
   if (!list.length) return;
   const [id] = pick(list);
   const p = pending = { id, room: 'm' + rand(12) };
-  setTimeout(() => { if (pending === p) pending = null; }, 6000);
-  p.keys = await keyPair();
-  if (pending === p) publish('u/' + id, { t: 'invite', from: me, room: p.room, pub: p.keys.pub });
+  setTimeout(() => { if (pending === p) { missed.add(id); pending = null; } }, 6000);
+  try {
+    p.keys = await keyPair();
+    if (pending === p) publish('u/' + id, { t: 'invite', from: me, room: p.room, pub: p.keys.pub });
+  } catch { noCrypto(); }
+}
+function noCrypto(){
+  pop({ kind: 'conn', icon: '🔒', title: 'Secure chat is not available',
+    text: 'This browser or app cannot encrypt messages. Open https://lubanzy.co.za in Chrome, Edge or Safari.' });
+}
+// tells you why you are still waiting, and repairs what it can
+function searchStatus(){
+  if (!waiting || $('chat').hidden || chat) return;
+  let line = $('status');
+  if (!line) { line = el('div', '', 'msg sys status'); line.id = 'status'; $('log').append(line); }
+  const up = links.filter(l => l.ready).length, all = [...people.values()];
+  const keen = all.filter(p => p.waiting), open = keen.filter(p => !blocked.includes(p.uid));
+  const secs = (Date.now() - since) / 1000;
+  let text, unblock = false;
+  if (!up) text = 'Cannot reach any chat server. Check your internet. Still trying...';
+  else if (!open.length && keen.length) { text = 'The only people waiting are ones you blocked.'; unblock = true; }
+  else if (!open.length) text = all.length ? 'Nobody else is searching yet. On the other device, tap Find.' : 'Nobody else is online yet.';
+  else text = secs < 15 ? 'Found someone. Connecting...' : 'Still connecting. Trying again...';
+  text += ' (servers ' + up + '/' + links.length + ')';
+  if (line.dataset.text !== text) {
+    line.dataset.text = text; line.textContent = text;
+    if (unblock) {
+      const b = el('button', 'Unblock everyone');
+      b.onclick = () => { blocked = []; store.set('blocked', '[]'); tryMatch(); };
+      line.append(b);
+    }
+  }
+  // no luck although someone is there: rebuild the connections
+  if (secs > 25 && open.length && Date.now() - healed > 45000) { healed = Date.now(); missed.clear(); links.forEach(l => l.restart()); }
 }
 async function onDirect(d){
   const from = clean(d.from, 16), room = clean(d.room, 40);
   if (d.t === 'invite') {
     const p = people.get(from);
-    if (!waiting || pending || (p && blocked.includes(p.uid))) return;
+    if (!waiting || (p && blocked.includes(p.uid))) return;
+    // if we invited each other at once, the invite from the lower id wins
+    if (pending && !(pending.id === from && from < me)) return;
+    pending = null;
     waiting = false;
     try {
       const keys = await keyPair();
@@ -3054,7 +3125,7 @@ function search(){
   $('log').textContent = ''; $('who').textContent = 'Searching...';
   $('next').hidden = false; $('arcadeWait').hidden = false;
   add('Looking for someone. Keep this page open.', 'sys');
-  waiting = true; announce(); tryMatch();
+  waiting = true; since = healed = Date.now(); missed.clear(); announce(); tryMatch();
 }
 function goHome(){
   closeChat(); pending = null; waiting = false; announce();
@@ -3230,7 +3301,8 @@ function startGame(g){
     sendGame();
   };
   $('tray').hidden = true;
-  if (inProgress()) pop({ icon: '🎮', title: 'Start a new game?', text: 'Your ' + info(game.g).name + ' game will end.',
+  if (inProgress() && game.g === g) resumeOrNew(info(g), go, () => { if (game) { game.hidden = false; draw(); } });
+  else if (inProgress()) pop({ icon: '🎮', title: 'Start a new game?', text: 'Your ' + info(game.g).name + ' game will end.',
     buttons: [['Start ' + info(g).name, go, true], ['Keep playing', () => { game.hidden = false; draw(); }]] });
   else go();
 }
@@ -3387,10 +3459,19 @@ function draw(){
 }
 
 /* ---------- Arcade (solo and against the computer) ---------- */
-let solo = null; // { stop } or the computer game
+let solo = null; // the game on screen
+const shelf = {};  // unfinished solo games, kept while the page is open
+function resumeOrNew(G, again, carryOn){
+  pop({ kind: 'resume', icon: '⏯️', title: G.name, color: G.color, text: 'You have a game in progress.',
+    buttons: [['Continue', carryOn, true], ['New game', again]] });
+}
 function badge(){ $('toChat').textContent = 'Go to chat' + (unread ? ' (' + unread + ')' : ''); $('toChat').hidden = !chat?.peer; }
 function stopSolo(){
-  if (solo) { clearTimeout(solo.wait); solo.stop?.(); }
+  if (solo) {
+    clearTimeout(solo.wait);
+    if (solo.key && solo.touched && !solo.over) { solo.play.remove(); shelf[solo.key] = solo; }
+    else solo.stop?.();
+  }
   solo = null;
   $('arcadeGame').hidden = true; $('arcadeGame').textContent = ''; $('arcadeMenu').hidden = false;
 }
@@ -3407,17 +3488,36 @@ function backButton(box, key, again){
 }
 function playSolo(k){
   stopSolo();
+  const kept = shelf[k];
+  if (!kept) return startSolo(k);
+  delete shelf[k];
+  resumeOrNew(SOLO[k], () => { kept.stop?.(); startSolo(k); }, () => { LV = kept.lv; levelPicker(); startSolo(k, kept); });
+}
+function startSolo(k, kept){
+  stopSolo();
   const G = SOLO[k], box = $('arcadeGame');
   $('arcadeMenu').hidden = true;
   head(box, k, G.name, G.color);
-  const play = el('div');
-  box.append(play);
-  solo = {};
-  backButton(box, k, () => playSolo(k));
+  const game_ = kept || { key: k, lv: LV, play: el('div'), touched: false, over: false };
+  box.append(game_.play);
+  solo = game_;
+  backButton(box, k, () => { solo.over = true; stopSolo(); startSolo(k); });
   box.querySelector('b').textContent = G.name + ' · ' + LEVELS[LV];
-  solo.stop = G.run(play, (how, title, text) => result(G, how, title, text, k === 'soccer2' ? null : 'solo.' + k));
+  if (kept) return;
+  const touch = () => game_.touched = true;
+  game_.play.addEventListener('pointerdown', touch); game_.play.addEventListener('click', touch);
+  stage = game_.play;
+  game_.stop = G.run(game_.play, (how, title, text) => { game_.over = true; result(G, how, title, text, k === 'soccer2' ? null : 'solo.' + k); });
+  stage = null;
 }
 function playAI(k){
+  stopSolo();
+  const kept = BOARDS[k] && load('cpu.' + k, null);
+  if (!kept || !validState(k, kept.st) || kept.st.over !== null) return startAI(k);
+  resumeOrNew(BOARDS[k], () => { store.set('cpu.' + k, 'null'); startAI(k); },
+    () => { LV = [0, 1, 2].includes(kept.lv) ? kept.lv : 1; levelPicker(); startAI(k, kept.st); });
+}
+function startAI(k, saved){
   stopSolo();
   $('arcadeMenu').hidden = true;
   const G = BOARDS[k] || TALK[k], box = $('arcadeGame');
@@ -3439,18 +3539,20 @@ function playAI(k){
       list.append(b);
     });
     solo = {};
-    box.append(said, list); backButton(box, k, () => playAI(k));
+    box.append(said, list); backButton(box, k, () => startAI(k));
     return;
   }
-  const host = solo = { st: G.init(), side: 0, sel: null, shown: false };
+  const host = solo = { st: saved || G.init(), side: 0, sel: null, shown: false, seen: saved?.count, moved: !!saved };
+  const keep = () => { if (host.moved) store.set('cpu.' + k, host.st.over === null ? JSON.stringify({ st: host.st, lv: LV }) : 'null'); };
+  const move = (p, v) => { const ok = G.move(host.st, p, v); if (ok) { host.moved = true; keep(); } return ok; };
   const show = () => {
     if (solo !== host) return;
-    drawBoard(box, k, host, G, "Computer's", v => { if (G.move(host.st, 0, v)) show(); }, show);
-    backButton(box, k, () => playAI(k));
+    drawBoard(box, k, host, G, "Computer's", v => { if (move(0, v)) show(); }, show);
+    backButton(box, k, () => { store.set('cpu.' + k, 'null'); startAI(k); });
     endCheck(host, G, 'cpu.' + k);
     clearTimeout(host.wait);
     if (host.st.over === null && host.st.turn === 1 && !host.animating)
-      host.wait = setTimeout(() => { if (solo === host) { G.move(host.st, 1, G.ai(host.st, 1)); show(); } }, 550);
+      host.wait = setTimeout(() => { if (solo === host) { move(1, G.ai(host.st, 1)); show(); } }, 550);
   };
   show();
 }
@@ -3647,10 +3749,15 @@ listen('lobby', d => { if (d.hello && d.id !== me) setTimeout(announce, Math.ran
 listen('u/' + me, onDirect);
 RELAYS.forEach(connect);
 setInterval(() => { announce(); prune(); }, 12000);
-setInterval(tryMatch, 2000);
+setInterval(() => { tryMatch(); searchStatus(); }, 2000);
+setInterval(() => links.forEach(l => l.watch()), 10000);
+addEventListener('keydown', () => { if (solo?.key && !paused()) solo.touched = true; }); // games played on a keyboard
+addEventListener('online', () => links.forEach(l => l.restart()));
+if (!window.crypto?.subtle) noCrypto();
 addEventListener('pagehide', () => announce({ bye: 1 }));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
+  links.forEach(l => l.check());
   announce({ hello: 1 });
   if (chat?.peer) { chat.shown = Date.now(); health('ping'); } // grace after switching apps
 });
