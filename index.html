@@ -105,10 +105,21 @@
   .flip.open>span{transform:rotateY(180deg)}
   .flip>span>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:30px;backface-visibility:hidden;background:linear-gradient(160deg,#4dabf7,#1864ab);box-shadow:0 4px 0 #0b3d6e,inset 0 2px 0 rgba(255,255,255,.4)}
   .flip>span>span+span{transform:rotateY(180deg);background:linear-gradient(160deg,#fff,#d0ebff);box-shadow:0 4px 0 #8aa9c4}
-  .gems{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,320px,48dvh);margin:6px auto;padding:7px;border-radius:14px;background:rgba(0,0,0,.45);box-shadow:inset 0 3px 10px rgba(0,0,0,.6)}
-  .gems button{aspect-ratio:1;padding:1px;border:0;border-radius:8px;background:rgba(255,255,255,.08);box-shadow:none;min-width:0}
+  .gemwrap{position:relative;width:min(100%,320px,48dvh);margin:6px auto}
+  .gemfx{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .gemfx .gain{position:absolute;transform:translate(-50%,-50%);font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 0 #7a3b00,0 0 10px #ffd43b;animation:gainup .9s ease-out forwards;white-space:nowrap}
+  .gemfx .combo{font-size:22px;color:#ffe066}
+  @keyframes gainup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-46px}}
+  @keyframes spark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .gembar{width:min(100%,320px,48dvh);height:9px;margin:0 auto;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden}
+  .gembar i{display:block;height:100%;background:linear-gradient(90deg,#74c0fc,#e599f7,#ffd43b);transition:width .4s}
+  .gembar.done i{box-shadow:0 0 12px #ffd43b}
+  .gems{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:100%;padding:7px;border-radius:16px;background:radial-gradient(circle at 50% 0,#3b2a6e,#150f2e);border:2px solid rgba(190,160,255,.45);box-shadow:inset 0 3px 12px rgba(0,0,0,.7),0 0 22px rgba(160,110,255,.3)}
+  .gems button{position:relative}
+  .gems .sp{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;box-shadow:0 0 7px #fff;animation:spark .5s ease-out forwards;pointer-events:none}
+  .gems button{aspect-ratio:1;padding:1px;border:0;border-radius:9px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);min-width:0}
   .gems svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
-  .gems .on{background:#fff6;box-shadow:0 0 10px #fff}
+  .gems .on{background:#fff4;box-shadow:0 0 14px #fff;animation:wobble .5s infinite}
   .gems .pop svg{animation:burst .28s forwards}
   .gems .fall svg{animation:fall .26s ease-in}
   @keyframes burst{to{transform:scale(1.6) rotate(90deg);opacity:0}}
@@ -2126,13 +2137,25 @@ function snakeGame(into, done){
 }
 
 /* Gem Swap: line up three or more */
-const GEMS = [['#ff8787','#c92a2a','M50 6 92 36 76 90H24L8 36Z'], ['#74c0fc','#1864ab','M50 4 94 50 50 96 6 50Z'],
-  ['#8ce99a','#2b8a3e','M30 8H70L94 32V68L70 92H30L6 68V32Z'], ['#ffe066','#e67700','M50 4 63 36 97 38 70 59 80 94 50 74 20 94 30 59 3 38 37 36Z'],
-  ['#e599f7','#862e9c','M50 8a42 42 0 1 0 .1 0Z'], ['#ffc078','#d9480f','M50 6 94 84H6Z']];
-const gem = n => '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + GEMS[n][2] + '" fill="' + GEMS[n][1] + '" transform="translate(0 4)" opacity=".5"/><path d="' + GEMS[n][2] + '" fill="' + GEMS[n][1] + '"/><path d="' + GEMS[n][2] + '" fill="' + GEMS[n][0] + '" transform="translate(50 46) scale(.66) translate(-50 -50)"/><ellipse cx="38" cy="34" rx="11" ry="7" fill="#fff" opacity=".8" transform="rotate(-35 38 34)"/></svg>';
+const GEMS = [ // light, dark, outline: ruby, sapphire, emerald, topaz star, amethyst, amber
+  ['#ffc2c2', '#d11f3a', 'M50 5 93 35 77 92H23L7 35Z'], ['#b3e6ff', '#1766c7', 'M50 3 95 50 50 97 5 50Z'],
+  ['#c0f7cd', '#17913f', 'M30 7H70L94 31V69L70 93H30L6 69V31Z'], ['#fff4b0', '#f08000', 'M50 3 64 35 98 37 71 59 81 95 50 75 19 95 29 59 2 37 36 35Z'],
+  ['#f6ccff', '#9a2fb8', 'M50 6a44 44 0 1 0 .1 0Z'], ['#ffe0b8', '#e8590c', 'M50 5 95 86H5Z']];
+const gem = n => {
+  const [l, d, p] = GEMS[n];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gm' + n + '" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="' + l + '"/><stop offset=".5" stop-color="' + d + '"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>' +
+    '<linearGradient id="gi' + n + '" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + d + '"/><stop offset="1" stop-color="' + l + '"/></linearGradient></defs>' +
+    '<path d="' + p + '" fill="#000" opacity=".35" transform="translate(0 5)"/>' +
+    '<path d="' + p + '" fill="url(#gm' + n + ')" stroke="' + d + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="' + p + '" fill="url(#gi' + n + ')" opacity=".9" transform="translate(50 50) scale(.6) translate(-50 -50)"/>' +
+    '<path d="' + p + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" transform="translate(50 50) scale(.6) translate(-50 -50)"/>' +
+    '<path d="M18 30 42 12 38 28Z" fill="#fff" opacity=".6"/><ellipse cx="34" cy="36" rx="9" ry="5" fill="#fff" opacity=".75" transform="rotate(-35 34 36)"/>' +
+    '<path d="M70 66l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" opacity=".85"/></svg>';
+};
 function gemGame(into, done){
-  const N = 7, info = el('p'), grid = el('div', '', 'gems');
-  into.append(info, grid);
+  const N = 7, info = el('p'), grid = el('div', '', 'gems'), wrap = el('div', '', 'gemwrap'), fx = el('div', '', 'gemfx'), bar = el('div', '', 'gembar'), fill = el('i');
+  bar.append(fill); wrap.append(grid, fx);
+  into.append(info, bar, wrap);
   const target = [1000, 1500, 2200][LV];
   let cells = [], sel = null, moves = [30, 25, 20][LV], score = 0, busy = false, wait, falling = new Set();
   const rnd = () => Math.random() * GEMS.length | 0;
@@ -2150,10 +2173,12 @@ function gemGame(into, done){
   do cells = [...Array(N * N)].map(rnd); while (matches().size);
   const paint = (pop = new Set()) => {
     info.textContent = 'Score ' + score + ' / ' + target + ' · Moves ' + moves;
+    fill.style.width = Math.min(100, score / target * 100) + '%'; bar.classList.toggle('done', score >= target);
     grid.textContent = '';
     cells.forEach((v, i) => {
       const b = el('button', '', (sel === i ? 'on ' : '') + (pop.has(i) ? 'pop ' : '') + (falling.has(i) ? 'fall' : ''));
       b.setAttribute('aria-label', 'Gem ' + (i + 1)); b.dataset.i = i; b.innerHTML = gem(v);
+      if (pop.has(i)) for (let k = 0; k < 6; k++) { const sp = el('span', '', 'sp'), a = k / 6 * 6.283 + Math.random(); sp.style.setProperty('--dx', Math.cos(a) * 26 + 'px'); sp.style.setProperty('--dy', Math.sin(a) * 26 + 'px'); sp.style.background = GEMS[v][0]; b.append(sp); }
       grid.append(b);
     });
   };
@@ -2165,7 +2190,11 @@ function gemGame(into, done){
       if (!moves) done(score >= target ? 'win' : 'lose', score >= target ? 'Sparkling!' : 'Out of moves', 'Score ' + score + ' · Best ' + best('gems', score));
       return;
     }
-    score += hit.size * 10 * chain; if (hit.size > 3) moves++;
+    const gain = hit.size * 10 * chain; score += gain; if (hit.size > 3) moves++;
+    sfx(chain > 1 ? 'good' : 'match');
+    { const at = [...hit], cx = at.reduce((a, i) => a + i % N, 0) / at.length, cy = at.reduce((a, i) => a + (i / N | 0), 0) / at.length;
+      const t = el('b', (chain > 1 ? 'Combo x' + chain + '  ' : '') + '+' + gain, 'gain' + (chain > 1 ? ' combo' : ''));
+      t.style.left = (cx + .5) / N * 100 + '%'; t.style.top = (cy + .5) / N * 100 + '%'; fx.append(t); setTimeout(() => t.remove(), 900); }
     falling = new Set(); paint(hit);
     wait = setTimeout(() => {
       for (let x = 0; x < N; x++) {
@@ -2179,7 +2208,7 @@ function gemGame(into, done){
   }
   const swap = (a, b) => {
     [cells[a], cells[b]] = [cells[b], cells[a]];
-    if (!matches().size) { [cells[a], cells[b]] = [cells[b], cells[a]]; sel = null; paint(); return; }
+    if (!matches().size) { [cells[a], cells[b]] = [cells[b], cells[a]]; sel = null; sfx('bad'); paint(); return; }
     moves--; sel = null; busy = true; cascade(1);
   };
   const tap = i => {
@@ -2445,6 +2474,9 @@ function bubbleGame(into, done){
 }
 
 const SOLO = {
+  soccer: { name: 'Finger football', color: '#69db7c', icon: '⚽', run: (i, d) => footballGame(i, d, 1, false) },
+  soccer3: { name: 'Football 3 a side', color: '#8ce99a', icon: '🥅', run: (i, d) => footballGame(i, d, 3, false) },
+  soccer5: { name: 'Football 5 a side', color: '#63e6be', icon: '🏟️', run: (i, d) => footballGame(i, d, 5, false) },
   soccer2: { name: 'Football: 2 players', color: '#38d9a9', icon: '👥', run: (i, d) => footballGame(i, d, 1, true) },
   solitaire: { name: 'Solitaire', color: '#51cf66', icon: '🂮', run: solitaireGame, wide: true },
   peaks: { name: 'Three peaks', color: '#74c0fc', icon: '⛰️', run: peaksGame, wide: true },
@@ -2475,6 +2507,9 @@ const HELP = {
   soccer: 'Drag your player around your half to hit the ball into the top goal. Two halves of 60 seconds. The slanted corners bounce the ball back into play.',
   soccer3: 'Three players each: a goalkeeper and two outfield players. Touch any of your players and drag. The others move by themselves. Two halves of 60 seconds.',
   soccer5: 'Five players each: a goalkeeper and four outfield players. Touch any of your players and drag. The others move by themselves. Two halves of 60 seconds.',
+  soccer: 'Drag your player around your half to hit the ball into the top goal. Two halves of 60 seconds. The slanted corners bounce the ball back into play.',
+  soccer3: 'Three players each. Touch ONE of your players and drag it: only that player moves, the rest stay where they are. The computer also moves one player at a time. Two halves of 60 seconds.',
+  soccer5: 'Five players each. Touch ONE of your players and drag it: only that player moves, the rest stay where they are. The computer also moves one player at a time. Two halves of 60 seconds.',
   soccer2: 'Two people on one phone. Each drags the player on their own half. Two halves of 60 seconds.',
   solitaire: 'Move all cards to the four home piles, ace to king by suit. On the table, stack cards downwards in alternating colours. Only kings go in empty columns. Tap the deck to draw. Hard draws three at a time.',
   peaks: 'Remove cards that are one higher or lower than the open card (kings and aces connect). Only uncovered cards can be taken. Tap the deck for a new open card. Clear all three peaks.',
@@ -3288,9 +3323,9 @@ function footballBoard(n, name, color, icon_){
   };
 }
 Object.assign(BOARDS, {
-  foot1: footballBoard(1, 'Finger football', '#69db7c', '⚽'),
-  foot3: footballBoard(3, 'Football 3 a side', '#8ce99a', '🥅'),
-  foot5: footballBoard(5, 'Football 5 a side', '#63e6be', '🏟️')
+  foot1: footballBoard(1, 'Football duel: 1 each', '#69db7c', '⚽'),
+  foot3: footballBoard(3, 'Football duel: 3 each', '#8ce99a', '🥅'),
+  foot5: footballBoard(5, 'Football duel: 5 each', '#63e6be', '🏟️')
 });
 
 /* ---------- More games that work with strangers, friends or the computer: Memory duel, Checkers, Mancala ---------- */
@@ -3786,11 +3821,44 @@ const CHARS = [
   () => { const p = paintOf('amber'); return p.def + O(50, 93, 34, 6, '#000', .22) + O(22, 22, 15, 15, p.url) + O(78, 22, 15, 15, p.url) + O(22, 22, 7, 7, '#ffdfb0') + O(78, 22, 7, 7, '#ffdfb0') + O(50, 53, 40, 38, p.url) + O(50, 69, 21, 16, '#fff0d8') + SHINE + bead(35, 46) + bead(65, 46) + O(50, 62, 7, 5, INK) + P('M42 72q8 7 16 0', INK, 3.5) + BLUSH; }, // bear cub
   () => { const p = paintOf('leaf'); return p.def + O(50, 93, 34, 6, '#000', .22) + O(28, 24, 17, 17, p.url) + O(72, 24, 17, 17, p.url) + O(50, 57, 43, 34, p.url) + white(28, 24, 0, 1) + white(72, 24, 0, 1) + P('M28 64q22 18 44 0') + BLUSH; } // frog
 ];
+/* more characters, added after the others so saved icons keep their numbers */
+Object.assign(TINT, { ice: ['#f4fcff', '#bfeaff', '#6fb7e0'], navy: ['#8a93a6', '#323a4a', '#12151c'], brown: ['#dcb48c', '#a86f3c', '#6b3f1a'], honey: ['#ffe58a', '#ffb300', '#b36b00'],
+  orange: ['#ffd6a6', '#ff9248', '#c75a12'], grey: ['#f6f6f8', '#d4d8df', '#8b93a1'], plum: ['#ecd2ff', '#b678f2', '#6e32b0'], axo: ['#ffe6f0', '#ffabcb', '#e0608f'],
+  glass: ['#f0fdff', '#c4eef5', '#7bbccc'], card: ['#f5d6a6', '#dba96a', '#a2713a'], cheese: ['#fff4b0', '#ffd43b', '#d79a00'], bowl: ['#ff9a9a', '#e03a3a', '#8f1414'], tub: ['#d4f0ff', '#8fd0f5', '#3f8fc4'], fur: ['#d8d0c8', '#a39a90', '#6b645c'] });
+const tri3 = (pts, c) => F('M' + pts.join('L') + 'Z', c);
+const NEWCHARS = [
+  () => { const p = paintOf('navy'), ice = paintOf('ice'), bel = paintOf('snow'); return p.def + ice.def + bel.def + O(50, 94, 40, 5, '#000', .22) + '<rect x="14" y="68" width="72" height="24" rx="8" fill="' + ice.url + '" stroke="' + ice.deep + '" stroke-width="2"/>' + F('M20 72h18l-8 10Z', '#fff') +
+    O(24, 52, 10, 20, p.url) + O(76, 52, 10, 20, p.url) + O(50, 44, 30, 32, p.url) + O(50, 54, 21, 24, bel.url) + O(36, 72, 9, 4, '#ff9248') + O(64, 72, 9, 4, '#ff9248') + bead(40, 36, 5) + bead(60, 36, 5) + F('M43 43L57 43L50 52Z', '#ff9248') + O(31, 46, 5, 3.5, '#ff5d8f', .5) + O(69, 46, 5, 3.5, '#ff5d8f', .5) + O(38, 22, 8, 4, '#fff', .35); }, // penguin on ice
+  () => { const p = paintOf('orange'), w = paintOf('snow'), bowl = paintOf('bowl'); return p.def + w.def + bowl.def + O(50, 94, 40, 5, '#000', .22) + tri3([[16, 36], [26, 6], [44, 22]], p.url) + tri3([[84, 36], [74, 6], [56, 22]], p.url) + tri3([[22, 30], [27, 14], [36, 24]], '#ffc9b0') + tri3([[78, 30], [73, 14], [64, 24]], '#ffc9b0') +
+    O(50, 42, 34, 28, p.url) + O(50, 52, 21, 15, w.url) + bead(37, 40, 5) + bead(63, 40, 5) + O(50, 48, 5, 3.5, INK) + P('M43 55q7 6 14 0', INK, 3) + O(28, 52, 6, 4, '#ff5d8f', .42) + O(72, 52, 6, 4, '#ff5d8f', .42) +
+    F('M10 60H90Q86 92 50 92T10 60Z', bowl.url) + O(50, 60, 40, 7, '#ffe9a8') + P('M18 61q7-6 13 0t13 0t13 0t13 0', '#f2c45a', 3.2) + F('M30 62h40l-3 8H33Z', '#fff', .3) + O(50, 78, 8, 3, '#fff', .35); }, // shiba in a ramen bowl
+  () => { const p = paintOf('sun'), tub = paintOf('tub'); return p.def + tub.def + O(50, 94, 40, 5, '#000', .22) + O(50, 38, 27, 26, p.url) + O(34, 14, 9, 5, p.url) + P('M44 14q2-10 8-8', p.deep, 3) + bead(40, 34, 4.5) + bead(60, 34, 4.5) + O(50, 46, 12, 6, '#ff9248') + O(50, 44, 12, 4, '#ffb066') + O(33, 44, 5, 3.5, '#ff5d8f', .42) + O(67, 44, 5, 3.5, '#ff5d8f', .42) +
+    F('M8 56H92Q88 92 50 92T8 56Z', tub.url) + O(50, 56, 42, 7, '#fff', .85) + O(26, 56, 13, 9, '#fff') + O(50, 53, 15, 10, '#fff') + O(76, 56, 13, 9, '#fff') + '<circle cx="84" cy="34" r="6" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2"/><circle cx="16" cy="40" r="4" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2"/>' + O(30, 78, 14, 3, '#fff', .4); }, // duckling in a bath
+  () => { const p = paintOf('amber'), pot = paintOf('honey'); return p.def + pot.def + O(50, 94, 40, 5, '#000', .22) + O(24, 22, 13, 13, p.url) + O(76, 22, 13, 13, p.url) + O(24, 22, 6, 6, '#ffdfb0') + O(76, 22, 6, 6, '#ffdfb0') + O(50, 42, 30, 28, p.url) + O(50, 52, 15, 11, '#fff0d8') + bead(39, 40, 4.5) + bead(61, 40, 4.5) + O(50, 49, 5, 3.5, INK) + P('M44 55q6 5 12 0', INK, 3) +
+    '<path d="M14 58Q8 76 22 88Q50 97 78 88Q92 76 86 58Z" fill="' + pot.url + '" stroke="' + pot.deep + '" stroke-width="2"/>' + O(50, 58, 37, 8, '#ffb300') + O(50, 58, 33, 5, '#ffd24d') + F('M24 60v13q0 7 7 0V60ZM66 60v10q0 6 6 0V60Z', '#ffc21f') + '<rect x="34" y="72" width="32" height="14" rx="5" fill="#fff6d8" opacity=".9"/>' + P('M40 79h20M44 83h12', pot.deep, 2.4) + O(24, 56, 8, 6, p.url) + O(76, 56, 8, 6, p.url); }, // bear in a honey pot
+  () => { const p = paintOf('brown'), face = paintOf('peach'); return p.def + face.def + O(50, 94, 38, 5, '#000', .22) + F('M6 66L10 42L20 50L22 26L34 38L40 16L50 32L60 16L66 38L78 26L80 50L90 42L94 66Z', p.url) + O(50, 66, 42, 20, p.url) + O(50, 64, 31, 26, face.url) + O(22, 54, 6, 7, face.url) + O(78, 54, 6, 7, face.url) + bead(39, 58, 4.5) + bead(61, 58, 4.5) + O(50, 70, 5, 3.6, INK) + P('M44 76q6 5 12 0', INK, 3) + O(30, 68, 5.5, 4, '#ff5d8f', .42) + O(70, 68, 5.5, 4, '#ff5d8f', .42) +
+    O(76, 24, 9, 9, '#e8325a') + O(73, 21, 3, 2, '#fff', .7) + F('M76 16q8-8 14-4q-6 8-14 4Z', '#5fb43a') + P('M76 16v-4', '#5a3a1a', 2); }, // hedgehog with an apple
+  () => { const p = paintOf('axo'); const gill = (s) => P('M' + (50 + s * 28) + ' 46q' + s * 14 + ' -4 ' + s * 20 + ' -16M' + (50 + s * 30) + ' 56q' + s * 16 + ' 0 ' + s * 22 + ' -10M' + (50 + s * 30) + ' 66q' + s * 14 + ' 6 ' + s * 18 + ' 0', '#ff7aa8', 5) + O(50 + s * 49, 30, 4, 4, '#ff7aa8') + O(50 + s * 52, 46, 4, 4, '#ff7aa8') + O(50 + s * 50, 66, 4, 4, '#ff7aa8');
+    return p.def + O(50, 94, 38, 5, '#000', .22) + gill(-1) + gill(1) + O(50, 58, 36, 32, p.url) + SHINE + bead(37, 54, 5) + bead(63, 54, 5) + P('M43 66q7 7 14 0', INK, 3.5) + O(27, 64, 6, 4, '#ff5d8f', .5) + O(73, 64, 6, 4, '#ff5d8f', .5); }, // axolotl
+  () => { const p = paintOf('snow'); return p.def + O(50, 94, 38, 5, '#000', .22) + O(20, 24, 14, 14, '#2d2d34') + O(80, 24, 14, 14, '#2d2d34') + O(50, 54, 40, 36, p.url) + O(35, 50, 10, 13, '#2d2d34') + O(65, 50, 10, 13, '#2d2d34') + O(36, 48, 3.5, 3.5, '#fff') + O(64, 48, 3.5, 3.5, '#fff') + O(50, 64, 6, 4.5, INK) + P('M43 71q7 6 14 0', INK, 3) + O(26, 68, 6, 4, '#ff5d8f', .4) + O(74, 68, 6, 4, '#ff5d8f', .4) +
+    '<rect x="80" y="54" width="9" height="40" rx="4" fill="#7cc24b"/><rect x="80" y="70" width="9" height="3" fill="#4f8d1c"/>' + F('M84 58q14-8 12-20q-12 4-12 20Z', '#8fd45a') + O(84, 58, 7, 6, '#2d2d34'); }, // panda with bamboo
+  () => { const m = paintOf('grey'), ch = paintOf('cheese'); return m.def + ch.def + O(50, 94, 40, 5, '#000', .22) + O(30, 18, 13, 13, m.url) + O(70, 18, 13, 13, m.url) + O(30, 18, 7, 7, '#ffb3c8') + O(70, 18, 7, 7, '#ffb3c8') + O(50, 40, 26, 24, m.url) + bead(40, 36, 4.5) + bead(60, 36, 4.5) + O(50, 46, 4.5, 3.5, '#ff7aa0') + P('M44 52q6 5 12 0M30 44l-12-2M30 48l-12 4M70 44l12-2M70 48l12 4', INK, 2.4) +
+    '<path d="M8 90V62L50 50L92 62V90Z" fill="' + ch.url + '" stroke="' + ch.deep + '" stroke-width="2.5" stroke-linejoin="round"/>' + O(26, 74, 7, 6, '#e8b100') + O(58, 80, 9, 7, '#e8b100') + O(78, 70, 5, 4, '#e8b100') + O(40, 58, 4, 2.5, '#fff', .6); }, // mouse in cheese
+  () => { const p = paintOf('fur'), face = paintOf('cream'); return p.def + face.def + O(50, 94, 38, 5, '#000', .22) + P('M4 16Q50 8 96 16', '#6b4a2a', 6) + F('M80 12q10-8 16 0q-10 6-16 0ZM8 12q8-8 16 0q-8 6-16 0Z', '#5fb43a') + O(50, 52, 40, 34, p.url) + O(50, 54, 30, 25, face.url) +
+    '<ellipse cx="35" cy="50" rx="8" ry="11" fill="#7a5a3a" transform="rotate(25 35 50)"/><ellipse cx="65" cy="50" rx="8" ry="11" fill="#7a5a3a" transform="rotate(-25 65 50)"/>' + O(36, 50, 3.5, 3.5, '#fff') + O(64, 50, 3.5, 3.5, '#fff') + O(50, 61, 6, 4.5, INK) + P('M42 67q8 7 16 0', INK, 3) + O(28, 64, 5.5, 4, '#ff5d8f', .4) + O(72, 64, 5.5, 4, '#ff5d8f', .4); }, // sleepy sloth
+  () => { const o = paintOf('plum'), jar = paintOf('glass'); return o.def + jar.def + O(50, 94, 36, 5, '#000', .22) + O(50, 42, 21, 20, o.url) + P('M34 56q-6 14 2 20M44 60q-3 14 4 22M56 60q3 14-4 22M66 56q6 14-2 20', o.deep, 6) + bead(42, 40, 4.5) + bead(58, 40, 4.5) + P('M46 50q4 4 8 0', INK, 2.8) + O(35, 48, 4.5, 3, '#ff5d8f', .45) + O(65, 48, 4.5, 3, '#ff5d8f', .45) +
+    '<path d="M24 24H76V30Q84 36 84 50V84Q84 92 76 92H24Q16 92 16 84V50Q16 36 24 30Z" fill="' + jar.url + '" fill-opacity=".45" stroke="' + jar.deep + '" stroke-width="3"/><rect x="22" y="12" width="56" height="13" rx="5" fill="#9aa5b8" stroke="#5f6b80" stroke-width="2"/>' + O(26, 60, 3, 18, '#fff', .55) + '<circle cx="70" cy="30" r="4" fill="#fff" fill-opacity=".5"/><circle cx="64" cy="22" r="2.5" fill="#fff" fill-opacity=".5"/>'; }, // octopus in a jar
+  () => { const p = paintOf('orange'), w = paintOf('snow'); return p.def + w.def + O(50, 94, 38, 5, '#000', .22) + tri3([[10, 44], [14, 8], [40, 26]], p.url) + tri3([[90, 44], [86, 8], [60, 26]], p.url) + tri3([[14, 14], [18, 28], [28, 24]], INK) + tri3([[86, 14], [82, 28], [72, 24]], INK) + O(50, 52, 40, 30, p.url) +
+    F('M10 56Q30 52 50 78Q70 52 90 56Q84 84 50 88Q16 84 10 56Z', w.url) + SHINE + bead(36, 48, 5) + bead(64, 48, 5) + O(50, 60, 5, 3.6, INK) + P('M44 66q6 5 12 0', INK, 3) + O(26, 60, 6, 4, '#ff5d8f', .42) + O(74, 60, 6, 4, '#ff5d8f', .42) +
+    F('M14 76Q50 94 86 76L90 88Q50 104 10 88Z', '#e8325a') + F('M66 84l12 0l4 14l-12 0Z', '#c92a46') + P('M24 82l4 4M40 87l4 4M56 88l4 4M72 84l4 4', '#fff', 2); }, // fox with a scarf
+  () => { const p = paintOf('fur'), box = paintOf('card'); return p.def + box.def + O(50, 94, 40, 5, '#000', .22) + tri3([[22, 36], [24, 8], [44, 24]], p.url) + tri3([[78, 36], [76, 8], [56, 24]], p.url) + tri3([[27, 28], [28, 15], [38, 23]], '#ffb3c8') + tri3([[73, 28], [72, 15], [62, 23]], '#ffb3c8') + O(50, 42, 29, 25, p.url) + P('M44 20v8M50 18v9M56 20v8', p.deep, 3) + bead(39, 40, 4.5) + bead(61, 40, 4.5) + O(50, 47, 4, 3, '#ff7aa0') + P('M43 52q3 4 7 0q3 4 7 0', INK, 2.8) + O(30, 48, 5, 3.5, '#ff5d8f', .42) + O(70, 48, 5, 3.5, '#ff5d8f', .42) +
+    '<path d="M10 60H90L86 92H14Z" fill="' + box.url + '" stroke="' + box.deep + '" stroke-width="2.5" stroke-linejoin="round"/>' + F('M10 60L0 50L16 54ZM90 60L100 50L84 54Z', box.deep) + '<rect x="38" y="68" width="24" height="9" rx="3" fill="#fff" opacity=".8"/>' + P('M42 73h16', box.deep, 2) + O(34, 60, 8, 5, '#fff') + O(66, 60, 8, 5, '#fff'); } // kitten in a box
+];
 const CUTE = [
   ...CHARS,
   ...BLOCKS.map(([t, e, m, x]) => () => solid(t, squircle, e, m, x)),
-  ...ORBS.map(([t, e, m, x]) => () => solid(t, orb, e, m, x))];
-const OFFERED = [...CUTE.map((_, i) => 48 + i), 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 0, 7, 14, 21, 28, 35, 6, 13, 20, 27, 34, 5];
+  ...ORBS.map(([t, e, m, x]) => () => solid(t, orb, e, m, x)), ...NEWCHARS];
+const OFFERED = [...NEWCHARS.map((_, i) => 48 + CUTE.length - NEWCHARS.length + i), ...CUTE.slice(0, CUTE.length - NEWCHARS.length).map((_, i) => 48 + i), 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 0, 7, 14, 21, 28, 35, 6, 13, 20, 27, 34, 5];
 // the first 48 icons were flat; a lighting filter turns them into the same soft 3D look as the newer ones
 const BEVEL = '<defs><filter id="bv" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/>' +
   '<feSpecularLighting in="b" surfaceScale="6" specularConstant=".9" specularExponent="26" lighting-color="#fff" result="sp"><fePointLight x="24" y="8" z="55"/></feSpecularLighting>' +
@@ -3865,7 +3933,7 @@ function drawIcons(){
   OFFERED.forEach((n, i) => {
     const b = el('button', '', n === av ? 'on' : '');
     b.type = 'button'; b.innerHTML = icon(n); b.setAttribute('aria-label', 'Icon ' + (i + 1));
-    b.onclick = () => { av = n; store.set('av', n); photo = ''; store.set('pic', ''); drawMine(); drawIcons(); };
+    b.onclick = () => { sfx('pick', true); av = n; store.set('av', n); photo = ''; store.set('pic', ''); drawMine(); drawIcons(); };
     $('icons').append(b);
   });
 }
@@ -4016,11 +4084,11 @@ const hello = ack => say({ t: 'hello', name: myName(), av, uid, cc: $('country')
 const safePic = p => typeof p === 'string' && p.length < 30000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p);
 function showPicture(c, src){
   // pictures from strangers start blurred, with a clear note on how to show them; friends and invites are shown straight away
-  const img = el('img', '', 'av' + (c.kind === 'match' ? ' hidden-pic' : '')), wrap = el('span', '', 'picwrap'), note = el('small', 'Tap to view');
+  const img = el('img', '', 'av'), wrap = el('span', '', 'picwrap'), note = el('small', 'Tap to view');
   img.src = src; img.alt = c.name + "'s picture";
   img.onclick = () => { if (img.classList.contains('hidden-pic')) { img.classList.remove('hidden-pic'); note.hidden = true; } else
     pop({ title: c.name, text: 'Picture shared by this person.', buttons: [['Close', null, true], ['Hide picture', () => { img.classList.add('hidden-pic'); note.hidden = false; }]] }); };
-  note.hidden = c.kind !== 'match';
+  note.hidden = true;
   wrap.append(img, note);
   $('theirs').textContent = ''; $('theirs').append(wrap);
 }
@@ -4539,8 +4607,8 @@ function menu(into, list, fn){
 
 /* ---------- Difficulty, game shelves and records ---------- */
 const SHELVES = [
-  ['Play the computer', 'cpu', ['pool','foot1','foot3','foot5','chess','checkers','kalah','memduel','ludo','snakes','umla','c4','rev','dots','ttt','rps','eights','rummy']],
-  ['Action and sport', 'solo', ['soccer2','snake','fruit','tower','bubbles']],
+  ['Play the computer', 'cpu', ['pool','chess','checkers','kalah','memduel','ludo','snakes','umla','c4','rev','dots','ttt','rps','eights','rummy']],
+  ['Action and sport', 'solo', ['soccer','soccer3','soccer5','soccer2','snake','fruit','tower','bubbles']],
   ['Puzzles', 'solo', ['gems','fit','triples','mahjong','jigsaw','n2048','memory']],
   ['Words', 'solo', ['crossword','wheel','pics']],
   ['Cards on your own', 'solo', ['solitaire','peaks']]];
@@ -4784,6 +4852,7 @@ function noise(at = 0, len = .08, vol = .1, freq = 1800){
 const arp = (notes, step = .11, type = 'triangle', vol = .14) => notes.forEach((f, i) => tone(f, i * step, step * 2.2, type, vol));
 const SFX = {
   tap: () => tone(620, 0, .05, 'triangle', .07),
+  pick: () => { const f = [523, 587, 659, 784, 880][Math.random() * 5 | 0]; tone(f, 0, .09, 'triangle', .12); tone(f * 1.5, .06, .14, 'sine', .1); },
   move: () => { tone(330, 0, .08, 'triangle', .1); tone(247, .05, .1, 'triangle', .08); },
   flip: () => tone(520, 0, .09, 'square', .05, 780),
   match: () => arp([660, 880], .09),
@@ -4798,8 +4867,8 @@ const SFX = {
   lose: () => { tone(392, 0, .28, 'triangle', .14, 370); tone(349, .28, .28, 'triangle', .14, 330); tone(311, .56, .28, 'triangle', .14, 290); tone(233, .84, .6, 'triangle', .15, 180); },
   draw: () => arp([440, 440, 523], .15)
 };
-function sfx(name){
-  if (!soundOn || !playing()) return;
+function sfx(name, force){
+  if (!soundOn || (!force && !playing())) return;
   try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SFX[name]?.(); } catch {}
 }
 function showSound(){ const b = $('sound'); b.textContent = soundOn ? '🔊' : '🔇'; b.setAttribute('aria-pressed', String(soundOn)); b.title = soundOn ? 'Game sounds on' : 'Game sounds off'; }
