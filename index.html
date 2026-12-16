@@ -70,6 +70,8 @@
   #form,#fform{align-items:flex-end}
   #text,#ftext{flex:1;min-width:0;resize:none;max-height:130px;line-height:1.35;border-radius:16px;overflow-y:auto;font:inherit;color:var(--ink);border:1px solid var(--line);padding:10px 13px;background:var(--glass);display:block}
   #text::placeholder,#ftext::placeholder{color:var(--soft)}
+  #logo{cursor:pointer}
+  .favi{display:block;width:100%;height:100%}.favi img{width:100%;height:100%;border-radius:50%;object-fit:cover}
   #tabs{display:flex;gap:6px;padding:4px 0 2px;flex:none}
   #tabs button{flex:1;padding:9px 6px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
   #tabs button.on{background:var(--btn);color:#fff;border-color:transparent}
@@ -338,7 +340,7 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <header>
-  <div class="brand" role="img" aria-label="Lubanzy"><img src="data:image/png;base64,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" alt=""><span></span></div>
+  <div class="brand" id="logo" role="button" tabindex="0" aria-label="Lubanzy, go to the home page"><img src="data:image/png;base64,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" alt=""><span></span></div>
   <div class="row"><span id="live">Connecting...</span><button id="sound" aria-label="Game sounds">🔊</button><button id="themes" aria-label="Change theme">🎨</button></div>
 </header>
 <main>
@@ -427,7 +429,7 @@
       <div id="ftheirs"></div>
       <div style="flex:1;min-width:0;overflow-wrap:anywhere"><b id="fwho"></b><div id="fstatus" class="mute"></div></div>
       <button id="fplay">🎮 Play</button>
-      <button id="fmenu" aria-label="More">⋯</button>
+      <button id="fmenu" aria-label="Unfriend">Unfriend</button>
     </div>
     <div id="flog" aria-live="polite"></div>
     <form id="fform" class="row">
@@ -2109,7 +2111,8 @@ const best = (k, v, lower) => {
   if (v && (!old || (lower ? v < old : v > old))) { store.set(key, v); return v; }
   return old;
 };
-const paused = () => $('pop').open || $('arcade').hidden || document.hidden;
+let liveGame = false; // a live match with another person keeps running behind pop-ups and outside the arcade
+const paused = () => document.hidden || (!liveGame && ($('pop').open || $('arcade').hidden));
 let stage = null; // the box of the game being built
 // a game that is put aside stays paused, even while another one is open
 const pauser = () => { const root = stage; return () => paused() || !!root && !root.isConnected; };
@@ -2979,21 +2982,23 @@ function picsGame(into, done){
 
 /* Finger football: n players a side, computer or two people */
 const SPOTS = { 1: [[.5, .1]], 3: [[.5, .06], [.27, .3], [.73, .3]], 5: [[.5, .06], [.2, .2], [.8, .2], [.32, .37], [.68, .37]] };
-function footballGame(into, done, n, two){
+function footballGame(into, done, n, two, net){
   const W = 320, H = 520, L = 16, R = W - 16, T = 24, B = H - 24, MX = W / 2, MY = H / 2, GW = 112, CUT = 30, KIT = [['#ffe066', '#e8590c', '#8a2f00'], ['#a5d8ff', '#1971c2', '#0b3d6e']];
   const PR = { 1: 26, 3: 19, 5: 16 }[n], BR_ = 10;
   const other = pick(OFFERED.filter(i => i !== av));
   const svg = i => 'data:image/svg+xml,' + encodeURIComponent(icon(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));
-  const faces = [photo.startsWith('data:image/') ? photo : svg(av), svg(other)].map(src => { const im = el('img'); im.src = src; im.alt = ''; return im; });
-  const names = two ? ['Player 1', 'Player 2'] : [$('name').value.trim() || 'You', 'Computer'];
+  // live match against a person: the host runs the game, the guest sees it turned round so their side is at the bottom
+  const flip = !!net && !net.host, order = flip ? [1, 0] : [0, 1];
+  const faces = (net ? net.faces : [photo.startsWith('data:image/') ? photo : svg(av), svg(other)]).map(src => { const im = el('img'); im.src = src; im.alt = ''; return im; });
+  const names = net ? net.names : two ? ['Player 1', 'Player 2'] : [$('name').value.trim() || 'You', 'Computer'];
 
   const board = el('div', '', 'fboard'), middle = el('div'), goals = el('b', '0 - 0'), clock = el('small'); middle.append(goals, clock);
-  const side = i => { const d = el('div', '', 'team t' + i), im = faces[i].cloneNode(); d.append(im, el('span', names[i])); return d; };
-  board.append(side(0), middle, side(1)); into.append(board);
+  const side = i => { const d = el('div', '', 'team t' + (flip ? 1 - i : i)), im = faces[i].cloneNode(); d.append(im, el('span', names[i])); return d; };
+  board.append(side(order[0]), middle, side(order[1])); into.append(board);
   const [cv, g] = canvasIn(into, W, H); cv.className = 'pitch';
   const big = el('button', '⛶ Full screen', 'pass bigger');
   big.onclick = () => { const on = into.closest('.play').classList.toggle('full'); big.textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; };
-  into.append(big, el('p', two ? 'Each person drags the players on their own half' : n === 1 ? 'Drag your player to hit the ball' : 'Touch any of your players and drag. The others help.'));
+  into.append(big, el('p', two ? 'Each person drags the players on their own half' : n === 1 ? 'Drag your player to hit the ball' : 'Touch one of your players and drag it. Only that player moves.'));
 
   // the stadium is drawn once
   const back = el('canvas'); back.width = W * 2; back.height = H * 2;
@@ -3028,6 +3033,7 @@ function footballGame(into, done, n, two){
   }
 
   const home = (team, i) => { const [fx, fy] = SPOTS[n][i]; return [L + fx * (R - L), team ? T + fy * (B - T) : B - fy * (B - T)]; };
+  let tick = 0, seen = { x: MX, y: MY }, snapAt = 0, lastShot = 0;
   let men = [], ball_, score = [0, 0], time = 60, half = 1, wait = 1200, over = false, cheer = 0, slow = 0, spin = 0, trail = [];
   const fingers = new Map();
   const reset = dir => {
@@ -3035,39 +3041,47 @@ function footballGame(into, done, n, two){
     ball_ = { x: MX, y: MY + dir * 36, vx: 0, vy: 0 }; wait = 900; slow = 0; trail = []; fingers.clear();
   };
   reset(0);
-  const aim = e => { const who = fingers.get(e.pointerId); if (who) [who.tx, who.ty] = at(cv, e, W); };
+  const pt = e => { const [x, y] = at(cv, e, W); return flip ? [W - x, H - y] : [x, y]; };
+  const tell = (m, rel) => { if (net && !net.host) net.send(rel ? { a: 'rel', i: men.indexOf(m) } : { a: 'in', i: men.indexOf(m), x: Math.round(m.tx), y: Math.round(m.ty) }); };
+  const aim = e => {
+    const who = fingers.get(e.pointerId); if (!who) return;
+    [who.tx, who.ty] = pt(e);
+    if (net && !net.host && Date.now() - lastShot > 45) { lastShot = Date.now(); tell(who); }
+  };
   cv.addEventListener('pointerdown', e => {
-    const [x, y] = at(cv, e, W), team = two && y < MY ? 1 : 0;
+    const [x, y] = pt(e), team = net ? (flip ? 1 : 0) : two && y < MY ? 1 : 0;
     const near = men.filter(m => m.team === team && !m.held).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (!near) return;
-    near.held = true; fingers.set(e.pointerId, near); cv.setPointerCapture(e.pointerId); aim(e);
+    near.held = true; fingers.set(e.pointerId, near); cv.setPointerCapture(e.pointerId); lastShot = 0; aim(e);
   });
   cv.addEventListener('pointermove', aim);
-  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { const m = fingers.get(e.pointerId); if (m) { m.held = false; m.tx = m.x; m.ty = m.y; } fingers.delete(e.pointerId); }));
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { const m = fingers.get(e.pointerId); if (m) { m.held = false; m.tx = m.x; m.ty = m.y; tell(m, true); } fingers.delete(e.pointerId); }));
 
   function think(team){
-    const b = ball_, own = team ? T : B, dir = team ? 1 : -1, mine = men.filter(m => m.team === team && !m.held);
+    const computer = team === 1 && !two && !net;
+    const b = computer && n > 1 ? seen : ball_, own = team ? T : B, dir = team ? 1 : -1, mine = men.filter(m => m.team === team && !m.held);
     const free = mine.filter(m => n === 1 || m.i > 0);
     const chaser = free.sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y))[0];
-    const computer = team === 1 && !two;
     for (const m of mine) {
       const [hx, hy] = home(team, m.i);
       if (n > 1 && m.i === 0) { // goalkeeper
         const danger = Math.abs(b.y - own) < 85 && Math.abs(b.x - MX) < 90;
-        m.tx = danger ? b.x : MX + Math.max(-GW / 2, Math.min(GW / 2, (b.x - MX) * .8));
-        m.ty = danger ? b.y - dir * 8 : own + dir * (PR + 8);
-      } else if (m === chaser && (computer || n > 1 && !fingers.size) && !(n === 1 && (team ? b.y > MY + 10 : b.y < MY - 10))) {
+        if (computer) { // only the computer's goalkeeper reacts, and only when the ball is close
+          m.tx = danger ? b.x : MX + Math.max(-GW / 2, Math.min(GW / 2, (b.x - MX) * .8));
+          m.ty = danger ? b.y - dir * 8 : own + dir * (PR + 8);
+        } else { m.tx = hx; m.ty = hy; }
+      } else if (m === chaser && computer && !(n === 1 && (team ? b.y > MY + 10 : b.y < MY - 10))) {
         const behind = (m.y - b.y) * dir < 0;
         m.tx = behind ? b.x + (b.x > MX ? 1 : -1) * 6 : b.x + (b.x < MX ? PR + 14 : -PR - 14);
         m.ty = behind ? b.y - dir * 4 : b.y - dir * (PR + 16);
       } else if (computer && n === 1) { m.tx = MX + (b.x - MX) * [.3, .6, .8][LV]; m.ty = hy; }
-      else if (n > 1) { m.tx = hx + (b.x - MX) * .3; m.ty = hy + (b.y - MY) * .45; }
+      else if (n > 1) { m.tx = m.x; m.ty = m.y; } // everyone else stays put: one player moves at a time
     }
   }
   function move(m){
     const top = n === 1 && m.team === 1, low = n === 1 && m.team === 0;
     const tx = Math.max(L + PR, Math.min(R - PR, m.tx)), ty = Math.max(low ? MY + PR : T + PR, Math.min(top ? MY - PR : B - PR, m.ty));
-    const max = m.held ? 9 : m.team === 1 && !two ? [2, 3.2, 4.8][LV] : 2.8;
+    const max = m.held ? 9 : m.team === 1 && !two && !net ? (n > 1 ? [.9, 1.5, 2.3][LV] : [2, 3.2, 4.8][LV]) : 2.8;
     const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), k = d > max ? max / d : 1;
     m.vx = dx * k; m.vy = dy * k; m.x += m.vx; m.y += m.vy;
   }
@@ -3097,6 +3111,8 @@ function footballGame(into, done, n, two){
     if (rel < 0) { b.vx -= 1.85 * rel * nx; b.vy -= 1.85 * rel * ny; }
   }
   function step(){
+    if (net?.host) men.forEach(m => { if (m.team === 1 && m.held && Date.now() - (m.lastIn || 0) > 800) { m.held = false; m.tx = m.x; m.ty = m.y; } });
+    if (++tick % [20, 10, 4][LV] === 0) seen = { x: ball_.x, y: ball_.y };
     think(1); think(0);
     men.forEach(move);
     for (let i = 0; i < men.length; i++) for (let k = i + 1; k < men.length; k++) {
@@ -3115,35 +3131,63 @@ function footballGame(into, done, n, two){
     trail.push([b.x, b.y]); if (trail.length > 9) trail.shift();
     if (b.y < T - BR_) { score[0]++; cheer = 1300; reset(-1); } else if (b.y > B + BR_) { score[1]++; cheer = 1300; reset(1); }
   }
+  const vx = x => flip ? W - x : x, vy = y => flip ? H - y : y;
   function man(m){
-    const [light, mid, dark] = KIT[m.team];
-    oval(g, m.x + 4, m.y + 8, PR, PR * .85, 'rgba(0,0,0,.35)');
-    oval(g, m.x, m.y + 4, PR, PR, dark);
-    ball(g, m.x, m.y, PR, light, mid);
-    g.save(); g.beginPath(); g.arc(m.x, m.y, PR - 3.5, 0, TAU); g.clip();
-    box(g, m.x - PR, m.y - PR, PR * 2, PR * 2, '#fff');
-    const im = faces[m.team]; if (im.complete && im.naturalWidth) g.drawImage(im, m.x - PR + 3, m.y - PR + 3, PR * 2 - 6, PR * 2 - 6);
+    const [light, mid, dark] = KIT[flip ? 1 - m.team : m.team], x = vx(m.x), y = vy(m.y);
+    oval(g, x + 4, y + 8, PR, PR * .85, 'rgba(0,0,0,.35)');
+    oval(g, x, y + 4, PR, PR, dark);
+    ball(g, x, y, PR, light, mid);
+    g.save(); g.beginPath(); g.arc(x, y, PR - 3.5, 0, TAU); g.clip();
+    box(g, x - PR, y - PR, PR * 2, PR * 2, '#fff');
+    const im = faces[m.team]; if (im.complete && im.naturalWidth) g.drawImage(im, x - PR + 3, y - PR + 3, PR * 2 - 6, PR * 2 - 6);
     g.restore();
-    oval(g, m.x - PR * .35, m.y - PR * .55, PR * .3, PR * .14, 'rgba(255,255,255,.6)', -.5);
-    if (m.held) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(m.x, m.y, PR + 6, 0, TAU); g.stroke(); g.setLineDash([]); }
+    oval(g, x - PR * .35, y - PR * .55, PR * .3, PR * .14, 'rgba(255,255,255,.6)', -.5);
+    if (m.held) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, PR + 6, 0, TAU); g.stroke(); g.setLineDash([]); }
   }
   let shown = '';
   function paint(){
     g.drawImage(back, 0, 0, W, H);
-    trail.forEach(([x, y], i) => oval(g, x, y, BR_ * i / 10, BR_ * i / 10, 'rgba(255,255,255,.16)'));
+    trail.forEach(([x, y], i) => oval(g, vx(x), vy(y), BR_ * i / 10, BR_ * i / 10, 'rgba(255,255,255,.16)'));
     men.forEach(man);
-    const b = ball_;
+    const b = { x: vx(ball_.x), y: vy(ball_.y) };
     oval(g, b.x + 3, b.y + 6, BR_, BR_ * .75, 'rgba(0,0,0,.4)'); ball(g, b.x, b.y, BR_, '#fff', '#b8c0c8');
     g.save(); g.beginPath(); g.arc(b.x, b.y, BR_, 0, TAU); g.clip(); g.translate(b.x, b.y); g.rotate(spin);
     oval(g, 0, 0, 3.6, 3.6, '#1a1a1a'); for (let a = 0; a < 5; a++) oval(g, Math.cos(a * 1.26) * 9, Math.sin(a * 1.26) * 9, 3, 3, '#1a1a1a'); g.restore();
     oval(g, b.x - 3, b.y - 4, 2.6, 1.7, 'rgba(255,255,255,.85)', -.5);
     if (cheer > 0) { g.font = '900 54px system-ui'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#7a2e00'; g.strokeText('GOAL!', MX, MY + 18); g.fillStyle = '#ffd43b'; g.fillText('GOAL!', MX, MY + 18); }
-    const text = score[0] + ' - ' + score[1] + '|' + (over ? 'Full time' : (half === 1 ? '1st half' : '2nd half') + ' · ' + Math.ceil(time) + 's');
+    const text = score[order[0]] + ' - ' + score[order[1]] + '|' + (over ? 'Full time' : (half === 1 ? '1st half' : '2nd half') + ' · ' + Math.ceil(time) + 's');
     if (text !== shown) { shown = text; [goals.textContent, clock.textContent] = text.split('|'); }
   }
-  let acc = 0;
+  let acc = 0, ended = false;
+  const snap = fin => net.send({ a: 's', m: men.flatMap(m => [Math.round(m.x), Math.round(m.y)]), b: [Math.round(ball_.x), Math.round(ball_.y), Math.round(spin * 10) / 10], sc: score, tm: Math.ceil(time), h: half, o: fin ? 1 : 0, c: cheer > 0 ? 1 : 0 });
+  if (net) net.recv = m => {
+    if (net.host) { // the guest tells us where their finger is
+      const p = men[m.i];
+      if (!p || p.team !== 1) return;
+      if (m.a === 'in' && Number.isFinite(m.x) && Number.isFinite(m.y)) { p.held = true; p.lastIn = Date.now(); p.tx = Math.max(0, Math.min(W, m.x)); p.ty = Math.max(0, Math.min(H, m.y)); }
+      else if (m.a === 'rel') { p.held = false; p.tx = p.x; p.ty = p.y; }
+      return;
+    }
+    if (m.a !== 's' || !Array.isArray(m.m) || m.m.length !== men.length * 2) return;
+    men.forEach((p, i) => { p.sx = +m.m[i * 2] || 0; p.sy = +m.m[i * 2 + 1] || 0; });
+    ball_.sx = +m.b[0] || 0; ball_.sy = +m.b[1] || 0; spin = +m.b[2] || 0;
+    if (Array.isArray(m.sc) && (m.sc[0] + m.sc[1] > score[0] + score[1])) cheer = 1300;
+    if (Array.isArray(m.sc)) score = [m.sc[0] | 0, m.sc[1] | 0];
+    time = +m.tm || 0; half = m.h === 2 ? 2 : 1;
+    if (m.o && !ended) {
+      ended = over = true; time = 0;
+      const how = score[1] > score[0] ? 'win' : score[1] < score[0] ? 'lose' : 'draw';
+      done(how, how === 'win' ? 'You win!' : how === 'lose' ? 'You lose' : "It's a draw", score[1] + ' - ' + score[0]);
+    }
+  };
   return loop(dt => {
     if (cheer > 0) cheer -= dt;
+    if (net && !net.host) { // guest: follow the host's picture of the game, but keep my own finger exact
+      men.forEach(p => { if (p.held) move(p); else if (p.sx !== undefined) { p.x += (p.sx - p.x) * .45; p.y += (p.sy - p.y) * .45; } });
+      if (ball_.sx !== undefined) { trail.push([ball_.x, ball_.y]); if (trail.length > 9) trail.shift(); ball_.x += (ball_.sx - ball_.x) * .5; ball_.y += (ball_.sy - ball_.y) * .5; }
+      paint(); return;
+    }
+    if (net && (snapAt += dt) > 70) { snapAt = 0; snap(false); }
     if (!over && dt) {
       if (wait > 0) wait -= dt;
       else {
@@ -3151,7 +3195,7 @@ function footballGame(into, done, n, two){
         for (acc += dt; acc >= 16.6; acc -= 16.6) step();
         if (time <= 0) {
           if (half === 1) { half = 2; time = 60; reset(1); }
-          else { over = true; time = 0; const how = score[0] > score[1] ? 'win' : score[0] < score[1] ? 'lose' : 'draw';
+          else { over = true; time = 0; if (net) snap(true); const how = score[0] > score[1] ? 'win' : score[0] < score[1] ? 'lose' : 'draw';
             done(two ? 'win' : how, two ? (how === 'draw' ? 'A draw!' : 'Player ' + (how === 'win' ? 1 : 2) + ' wins!') : how === 'win' ? 'You win!' : how === 'lose' ? 'You lose' : "It's a draw", score[0] + ' - ' + score[1]); }
         }
       }
@@ -3408,10 +3452,10 @@ function footballBoard(n, name, color, icon_){
     }
   };
 }
-Object.assign(BOARDS, {
-  foot1: footballBoard(1, 'Football duel: 1 each', '#69db7c', '⚽'),
-  foot3: footballBoard(3, 'Football duel: 3 each', '#8ce99a', '🥅'),
-  foot5: footballBoard(5, 'Football duel: 5 each', '#63e6be', '🏟️')
+Object.assign(TALK, {
+  foot1: { name: 'Football live: 1 each', color: '#69db7c', icon: '⚽', live: 1, n: 1 },
+  foot3: { name: 'Football live: 3 each', color: '#8ce99a', icon: '🥅', live: 1, n: 3 },
+  foot5: { name: 'Football live: 5 each', color: '#63e6be', icon: '🏟️', live: 1, n: 5 }
 });
 
 /* ---------- More games that work with strangers, friends or the computer: Memory duel, Checkers, Mancala ---------- */
@@ -3630,9 +3674,6 @@ for (const [k, label, color, icon_] of [['snake', 'Snake', '#7dff8a', '🐍'], [
 HELP.memduel = 'Turn over two cards. If they match you keep them and go again; if not, it is their turn. Remember where the cards are. Most pairs wins.';
 HELP.checkers = 'Move a piece one square diagonally forward. If you can jump over an opponent piece into an empty square you must, and you keep jumping if you can. Reach the far row to become a king, which can also move backwards. Capture or block all their pieces to win.';
 HELP.kalah = 'Tap one of your pits to pick up its seeds and drop them one by one, going round the board and into your store (not theirs). End in your store to play again. End in an empty pit of yours and you capture the seeds opposite. When one side is empty the rest go to the other store. Most seeds wins.';
-HELP.foot1 = 'One player each. Touch your player, drag back like a slingshot and let go. Whoever has the turn flicks once, then the other side does. First to 3 goals wins.';
-HELP.foot3 = 'Three players each. On your turn touch ONE of your players, drag back and let go. Only that player is flicked, then it is their turn. The other players stay put. First to 3 goals wins.';
-HELP.foot5 = 'Five players each. On your turn touch ONE of your players, drag back and let go. Only that player is flicked, then it is their turn. The other players stay put. First to 3 goals wins.';
 
 // Free public message relays. Chat messages are encrypted before they are sent.
 // Four separate services: any one of them is enough, so the others are backups.
@@ -4180,6 +4221,7 @@ const safePic = p => typeof p === 'string' && p.length < 30000 && /^data:image\/
 function showPicture(c, src){
   // pictures from strangers start blurred, with a clear note on how to show them; friends and invites are shown straight away
   const img = el('img', '', 'av'), wrap = el('span', '', 'picwrap'), note = el('small', 'Tap to view');
+  c.pic = src;
   img.src = src; img.alt = c.name + "'s picture";
   img.onclick = () => { if (img.classList.contains('hidden-pic')) { img.classList.remove('hidden-pic'); note.hidden = true; } else
     pop({ title: c.name, text: 'Picture shared by this person.', buttons: [['Close', null, true], ['Hide picture', () => { img.classList.add('hidden-pic'); note.hidden = false; }]] }); };
@@ -4194,6 +4236,7 @@ function closeChat(){
   if (!chat) return;
   if (chat.peer) say({ t: 'bye' });
   const c = chat;
+  liveStop(false); liveWait = null;
   chat = null;
   clearInterval(c.timer);
   c.queue.then(() => unlisten('r/' + c.room));
@@ -4207,7 +4250,32 @@ function screen(name){
   $('friends').hidden = name !== 'friends'; $('fthread').hidden = name !== 'fthread';
   $('tabs').hidden = name !== 'home' && name !== 'friends';
   $('tabStr').classList.toggle('on', name === 'home'); $('tabFr').classList.toggle('on', name === 'friends');
+  cur = name;
+  if (!noPush && history.state?.s !== name) { try { history.pushState({ s: name }, '', ROUTE[name]); } catch {} }
 }
+// every screen is its own page, so the phone's back button goes to the page before instead of leaving the site
+const ROUTE = { home: '#home', friends: '#friends', chat: '#chat', fthread: '#friend' };
+let cur = 'home', noPush = false, skipPop = false;
+try { history.replaceState({ s: 'home' }, '', '#home'); } catch {}
+addEventListener('popstate', e => {
+  if (skipPop) { skipPop = false; return; }
+  const to = e.state?.s || 'home';
+  if (!$('arcade').hidden) return closeArcade();
+  if (cur === 'chat' && chat && to !== 'chat') { // do not drop a chat by accident
+    try { history.pushState({ s: 'chat' }, '', ROUTE.chat); } catch {}
+    return $('leave').onclick();
+  }
+  const target = to === 'chat' ? (chat ? 'chat' : lastTab) : to === 'fthread' ? (frNow ? 'fthread' : 'friends') : ROUTE[to] ? to : lastTab;
+  noPush = true; screen(target); noPush = false;
+  if (target === 'friends' || target === 'home') lastTab = target;
+  frDraw();
+});
+$('logo').onclick = () => {
+  if (!$('arcade').hidden) closeArcade();
+  if (chat?.peer) { lastTab = 'home'; return $('leave').onclick(); }
+  lastTab = 'home'; frNow = ''; goHome();
+};
+$('logo').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('logo').onclick(); } };
 function search(){
   closeChat(); pending = null;
   screen('chat');
@@ -4303,6 +4371,7 @@ function onMessage(msg){
   if (msg.t === 'pic' && safePic(msg.data)) showPicture(c, msg.data);
   if (msg.t === 'typing') { typingBubble(!msg.off); if (!msg.off) { clearTimeout(c.typeT); c.typeT = setTimeout(() => typingBubble(false), 5500); } return; }
   if (msg.t === 'fr') return frOnChat(msg);
+  if (msg.t === 'fb') return liveOn(msg);
   if (msg.t === 'busy') add(c.name + ' is finishing a game and will join you soon.', 'sys');
   if (msg.t === 'game') onGame(msg);
   if (msg.t === 'text' && typeof msg.text === 'string') {
@@ -4311,7 +4380,7 @@ function onMessage(msg){
     c.times.push(Date.now());
     const text = msg.text.slice(0, 500);
     typingBubble(false);
-    add(text); remember(c, false, text);
+    add(text); remember(c, false, text); frMirror(c, false, text);
     if (!$('arcade').hidden) { unread++; badge(); }
   }
 }
@@ -4418,6 +4487,7 @@ function sendGame(){
 function changed(){ game.n++; saveGame(); sendGame(); draw(); }
 function startGame(g){
   if (!chat?.peer) return;
+  if (TALK[g]?.live) return liveInvite(g);
   const go = () => {
     if (!chat?.peer) return;
     const previous = game ? { ...game, prev: null } : null; // kept in case they say no
@@ -4621,7 +4691,7 @@ function stopSolo(){
   solo = null;
   $('arcadeGame').hidden = true; $('arcadeGame').textContent = ''; $('arcadeMenu').hidden = false;
 }
-function openArcade(){ $('arcade').hidden = false; badge(); }
+function openArcade(){ $('arcade').hidden = false; badge(); if (history.state?.s !== 'arcade') { try { history.pushState({ s: 'arcade' }, '', '#games'); } catch {} } }
 let challenge = null; // a score challenge from the chat that is being played in the arcade
 function cancelChallenge(){ if (challenge) { LV = challenge.lv; levelPicker(); } challenge = null; }
 function startChallenge(k){
@@ -4640,6 +4710,7 @@ function sendChallenge(text){
 }
 function closeArcade(){
   if ($('arcade').hidden) return;
+  if (history.state?.s === 'arcade') { skipPop = true; history.back(); }
   cancelChallenge();
   stopSolo(); $('arcade').hidden = true;
   if (unread) health('ping');
@@ -4929,7 +5000,7 @@ function sendText(){
   if (!t || !chat?.peer) return;
   say({ t: 'text', text: t });
   mainTyper(false);
-  add(t, 'me'); remember(chat, true, t);
+  add(t, 'me'); remember(chat, true, t); frMirror(chat, true, t);
   mainBox.reset(); $('tray').hidden = true; $('text').focus();
 }
 const mainBox = composer($('text'), sendText);
@@ -4989,6 +5060,57 @@ document.addEventListener('visibilitychange', () => {
   if (chat?.peer) { chat.shown = Date.now(); health('ping'); } // grace after switching apps
 });
 
+/* ---------- Live football with another person: same game as the solo one, both of you at once ---------- */
+let live = null, liveWait = null;
+const iconSrc = i => 'data:image/svg+xml,' + encodeURIComponent(icon(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));
+const LIVEKEY = n => 'foot' + n;
+function liveInvite(g){
+  const n = TALK[g].n;
+  if (!chat?.peer) return;
+  if (live) { $('tray').hidden = true; return pop({ icon: '⚽', title: 'You are already in a match', buttons: [['OK', null, true]] }); }
+  liveWait = { n, at: Date.now() };
+  $('tray').hidden = true;
+  say({ t: 'fb', a: 'ask', n });
+  add('Football invite sent (' + n + ' each). Waiting for ' + chat.name + '...', 'sys');
+}
+function liveOn(m){
+  const c = chat, n = [1, 3, 5].includes(m.n) ? m.n : 0;
+  if (m.a === 'ask' && n) {
+    if (live) return say({ t: 'fb', a: 'no', busy: 1 });
+    pop({ kind: 'conn', icon: '⚽', title: c.name + ' wants a football match', text: n + ' player' + (n > 1 ? 's' : '') + ' each, played live. You both move at the same time.',
+      buttons: [['Play', () => { if (!chat?.peer || live) return; say({ t: 'fb', a: 'go', n }); liveStart(n, false); }, true], ['Not now', () => say({ t: 'fb', a: 'no' })]] });
+  } else if (m.a === 'go' && n && liveWait?.n === n && Date.now() - liveWait.at < 12e4 && !live) { liveWait = null; liveStart(n, true); }
+  else if (m.a === 'no') { if (liveWait) { liveWait = null; add(c.name + (m.busy ? ' is already in a match.' : ' does not want to play football right now.'), 'sys'); } }
+  else if (m.a === 'quit') { if (live) { liveStop(false); add(c.name + ' left the football match.', 'sys'); } }
+  else live?.net.recv?.(m);
+}
+function liveStart(n, host){
+  const c = chat; if (!c?.peer) return;
+  liveStop(false);
+  if (game) { game.hidden = true; draw(); }
+  const box = $('game'), color = TALK[LIVEKEY(n)].color;
+  box.hidden = false; box.textContent = ''; box.classList.remove('wide', 'full'); box.style.setProperty('--c', color);
+  box.append(el('b', 'Football live · ' + n + ' each'));
+  const mine = photo.startsWith('data:image/') ? photo : iconSrc(av), theirs = c.pic?.startsWith('data:image/') ? c.pic : iconSrc(c.av ?? 0);
+  const me_ = $('name').value.trim() || 'You';
+  const net = { host, faces: host ? [mine, theirs] : [theirs, mine], names: host ? [me_, c.name] : [c.name, me_], send: o => say({ t: 'fb', ...o }), recv: null };
+  const stop = footballGame(box, (how, title, text) => {
+    result({ name: 'Football', icon: '⚽', color }, how, title, text, 'friend.' + LIVEKEY(n));
+    quit.textContent = 'Close';
+  }, n, false, net);
+  const quit = el('button', 'Leave match'); quit.onclick = () => liveStop(true);
+  const row = el('div', '', 'acts'); row.append(quit); box.append(row);
+  live = { n, stop, net, box }; liveGame = true;
+}
+function liveStop(tell){
+  if (!live) return;
+  const { stop, box } = live; live = null; liveGame = false;
+  stop(); if (tell && chat?.peer) say({ t: 'fb', a: 'quit' });
+  box.textContent = ''; box.hidden = true; box.classList.remove('full');
+  if (game) { game.hidden = false; draw(); }
+}
+for (const n of [1, 3, 5]) HELP[LIVEKEY(n)] = 'Played live, both of you at once. ' + (n === 1 ? 'Drag your player to hit the ball.' : 'Touch ONE of your players and drag it; only that player moves.') + ' Most goals after two halves wins. Your side is always at the bottom of your screen.';
+
 /* ---------- Friends tab: see who is online and chat with several people at once ---------- */
 // Two people become friends inside a chat. They agree on a secret that only they know; it gives
 // them a private channel (topic) and an encryption key. Nobody else can find or read it.
@@ -4998,6 +5120,13 @@ let frNow = '';                   // friend whose chat is open
 let askOut = null;                // friend request I sent and am waiting on
 const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
 const saveFR = () => store.set('friends', JSON.stringify(FRL));
+const myPh = () => photo.startsWith('data:image/jpeg') ? photo.length + ':' + photo.slice(-12) : '';
+const hiMsg = () => ({ t: 'hi', name: myName(), av, cc: $('country').value, ph: myPh() });
+function fav(f){
+  const s = el('span', '', 'favi'), p = store.get('fp.' + f.fid);
+  if (p && p.startsWith('data:image/')) { const i = el('img', '', 'av'); i.src = p; i.alt = ''; s.append(i); } else s.innerHTML = icon(look(f.av));
+  return s;
+}
 const isFriend = u => !!u && FRL.some(f => f.uid === u);
 const fmtTime = t => {
   const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -5019,7 +5148,7 @@ async function frStart(f){
     try { m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, key, unb64(d.data)))); } catch { return; }
     if (m.from !== me && m.uid !== uid && FRT.get(f.fid) === r) frHear(r, m);
   });
-  frSay(r, { t: 'hi', name: myName(), av, cc: $('country').value });
+  frSay(r, hiMsg());
 }
 function frSay(r, obj){
   if (!r.key) return;
@@ -5038,9 +5167,16 @@ function frHear(r, m){
     const name = clean(m.name, 20) || f.name;
     if (name !== f.name || look(m.av) !== f.av) { f.name = name; f.av = look(m.av); saveFR(); }
     if (m.cc) f.cc = clean(m.cc, 3);
-    if (!m.ack) frSay(r, { t: 'hi', ack: 1, name: myName(), av, cc: $('country').value });
+    if (!m.ack) frSay(r, { ...hiMsg(), ack: 1 });
+    const ph = typeof m.ph === 'string' ? m.ph.slice(0, 40) : '';
+    if (ph !== (f.ph || '')) {
+      if (!ph) { f.ph = ''; store.set('fp.' + f.fid, ''); saveFR(); }
+      else if (Date.now() - (r.picAsk || 0) > 20000) { r.picAsk = Date.now(); frSay(r, { t: 'picq' }); }
+    }
     if (!was || !m.ack) r.msgs.filter(x => x.m && x.s === 'p').forEach(x => frSay(r, { t: 'text', id: x.i, text: x.x, ts: x.t })); // messages that were waiting for them
-  } else if (m.t === 'bye') { r.online = false; r.typingUntil = 0; }
+  } else if (m.t === 'picq') { if (photo.startsWith('data:image/jpeg')) frSay(r, { t: 'pic', data: photo, ph: myPh() }); }
+  else if (m.t === 'pic') { if (safePic(m.data)) { store.set('fp.' + f.fid, m.data); f.ph = clean(m.ph, 40); saveFR(); } }
+  else if (m.t === 'bye') { r.online = false; r.typingUntil = 0; }
   else if (m.t === 'typing') { r.online = true; r.typingUntil = m.off ? 0 : Date.now() + 5000; }
   else if (m.t === 'ack') { const x = r.msgs.find(x => x.i === m.id && x.m); if (x && x.s !== 'd') { x.s = 'd'; frKeep(r); } }
   else if (m.t === 'unfriend') { removeFriend(f, true); return; }
@@ -5087,8 +5223,13 @@ function frAdd(c, secret){
   const f = { fid: '', secret, uid: c.uid, name: c.name, av: c.av ?? 0, cc: c.cc || '', at: Date.now(), last: Date.now(), unread: 0 };
   frKeys(secret).then(({ fid }) => {
     if (FRL.some(x => x.fid === fid)) return;
-    f.fid = fid; FRL.push(f); saveFR(); frStart(f); frDraw(); frUpdateAdd();
-    add(c.name + ' is now your friend. Find them in the Friends tab.', 'sys');
+    f.fid = fid;
+    if (c.pic?.startsWith('data:image/jpeg')) { store.set('fp.' + fid, c.pic); f.ph = c.pic.length + ':' + c.pic.slice(-12); }
+    FRL.push(f); saveFR(); frStart(f);
+    const r = FRT.get(fid); // this chat carries on as their friend chat
+    (c.hist || []).forEach(([m, x, t]) => r.msgs.push({ i: rand(6), m, x, t, s: 'd' }));
+    frKeep(r); frDraw(); frUpdateAdd();
+    add(c.name + ' is now your friend. This chat carries on in the Friends tab too.', 'sys');
   });
 }
 function frOnChat(msg){
@@ -5105,14 +5246,26 @@ function frOnChat(msg){
 }
 function frUpdateAdd(){
   const b = $('addfr'), on = !!chat?.peer && !!chat.uid, yes = on && isFriend(chat.uid);
-  b.disabled = !on || yes; b.textContent = yes ? '✓' : '➕'; b.title = yes ? 'Already friends' : 'Add as friend';
+  b.disabled = !on; b.textContent = yes ? '✓' : '➕'; b.title = yes ? 'Friends. Tap to unfriend' : 'Add as friend'; b.setAttribute('aria-label', b.title);
+}
+function frMirror(c, mine, text){
+  (c.hist ||= []).push([mine ? 1 : 0, text, Date.now()]); if (c.hist.length > 60) c.hist.shift();
+  const f = FRL.find(x => x.uid === c.uid), r = f && FRT.get(f.fid);
+  if (!r) return;
+  r.msgs.push({ i: rand(6), m: mine ? 1 : 0, x: clean(text, 500), t: Date.now(), s: 'd' }); r.msgs = r.msgs.slice(-150);
+  f.last = Date.now(); saveFR(); frKeep(r); frDraw();
+}
+function unfriendPop(f){
+  if (!f) return;
+  pop({ icon: '👥', title: 'Unfriend ' + f.name + '?', text: 'You both stop seeing each other in the Friends tab and this friend chat is deleted from this device. You can meet again later.',
+    buttons: [['Keep friend', null, true], ['Unfriend', () => removeFriend(f, false)]] });
 }
 function removeFriend(f, theyDid){
   const r = FRT.get(f.fid);
   if (r && !theyDid) frSay(r, { t: 'unfriend' });
   setTimeout(() => unlisten('fr/' + f.fid), 800);
   FRT.delete(f.fid); FRL = FRL.filter(x => x !== f); saveFR();
-  try { localStorage.removeItem('lubanzy.fm.' + f.fid); } catch {}
+  try { localStorage.removeItem('lubanzy.fm.' + f.fid); localStorage.removeItem('lubanzy.fp.' + f.fid); } catch {}
   if (frNow === f.fid) { frNow = ''; showTab('friends'); }
   if (theyDid) toast(f.name + ' removed you from friends');
   frDraw(); frUpdateAdd();
@@ -5137,7 +5290,7 @@ function drawList(){
   list.forEach(f => {
     const r = FRT.get(f.fid), last = r?.msgs.at(-1), row = el('button', '', 'frrow');
     row.type = 'button';
-    const pic = el('span', '', 'frav'); pic.innerHTML = icon(look(f.av));
+    const pic = el('span', '', 'frav'); pic.append(fav(f));
     pic.append(el('i', '', 'dot' + (online(f) ? ' on' : '')));
     const mid = el('span', '', 'frmid'), nm = el('b', f.name);
     const typing = r && r.typingUntil > Date.now();
@@ -5153,15 +5306,16 @@ function drawList(){
   });
 }
 function openThread(f){
+  if (chat?.peer && chat.uid === f.uid) { f.unread = 0; saveFR(); return screen('chat'); } // you are chatting live: it is the same chat
   frNow = f.fid; f.unread = 0; saveFR();
   screen('fthread'); drawThread(true); frDraw();
-  const r = FRT.get(f.fid); if (r) frSay(r, { t: 'hi', name: myName(), av, cc: $('country').value });
+  const r = FRT.get(f.fid); if (r) frSay(r, hiMsg());
 }
 function drawThread(jump){
   const f = FRL.find(x => x.fid === frNow), r = f && FRT.get(f.fid);
   if (!f || !r) return;
   $('fwho').textContent = f.name;
-  $('ftheirs').innerHTML = icon(look(f.av));
+  $('ftheirs').textContent = ''; $('ftheirs').append(fav(f));
   const typing = r.typingUntil > Date.now(), on = online(f);
   $('fstatus').textContent = typing ? 'typing...' : on ? '● Online' : f.seen ? 'Offline · last seen ' + fmtTime(f.seen) : 'Offline';
   $('fstatus').className = 'mute' + (on ? ' ok' : '');
@@ -5211,20 +5365,16 @@ $('ftext').addEventListener('input', () => frTyper($('ftext').value.trim().lengt
 $('fform').onsubmit = e => { e.preventDefault(); frSend(); };
 $('fback').onclick = () => { frNow = ''; showTab('friends'); };
 $('fplay').onclick = () => { const r = FRT.get(frNow); if (r) frPlay(r, false); };
-$('fmenu').onclick = () => {
-  const f = FRL.find(x => x.fid === frNow); if (!f) return;
-  pop({ icon: '👥', title: f.name, text: 'Remove this friend? Both of you stop seeing each other here and the chat is deleted from this device.',
-    buttons: [['Keep friend', null, true], ['Remove friend', () => removeFriend(f, false)]] });
-};
+$('fmenu').onclick = () => unfriendPop(FRL.find(x => x.fid === frNow));
 $('tabStr').onclick = () => showTab('home');
 $('tabFr').onclick = () => showTab('friends');
-$('addfr').onclick = frAsk;
+$('addfr').onclick = () => isFriend(chat?.uid) ? unfriendPop(FRL.find(f => f.uid === chat.uid)) : frAsk();
 FRL.forEach(frStart);
-setInterval(() => { FRT.forEach(r => { if (links.some(l => l.ready)) frSay(r, { t: 'hi', name: myName(), av, cc: $('country').value }); }); }, 15000);
+setInterval(() => { FRT.forEach(r => { if (links.some(l => l.ready)) frSay(r, hiMsg()); }); }, 15000);
 setInterval(frDraw, 5000);
-setTimeout(() => FRT.forEach(r => frSay(r, { t: 'hi', name: myName(), av, cc: $('country').value })), 2500);
+setTimeout(() => FRT.forEach(r => frSay(r, hiMsg())), 2500);
 addEventListener('pagehide', () => FRT.forEach(r => frSay(r, { t: 'bye' })));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) FRT.forEach(r => frSay(r, { t: 'hi', name: myName(), av, cc: $('country').value })); frDraw(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) FRT.forEach(r => frSay(r, hiMsg())); frDraw(); });
 frDraw();
 
 /* ---------- Sound effects: made with the browser, no files. Only while a game is on screen ---------- */
